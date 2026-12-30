@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; connect-src 'self'; worker-src blob:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b111c">
+<title>Open Flight Lab · Interactive flight and airflow</title>
+<meta name="description" content="Pilot a jet-assisted concept car, try a guided roll over a truck, or inspect recorded OpenFOAM airflow and floor pressure in 3D.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2028%2028%22%20width%3D%2228%22%20height%3D%2228%22%20fill%3D%22none%22%20stroke%3D%22%23ffbb6a%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M2.5%2018.5%2012.8%207.2c2.7-2.5%207-2.7%2012.7-.8-4.8.7-8.8%202.7-12.2%206.3l-4.8%205.5M7.8%2022.2c4.5-1.2%208.8-3.8%2012.8-7.8M2.5%2023h8.8%22/%3E%3C/svg%3E">
+<link rel="canonical" href="https://ofl-388349168885.us-central1.run.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open Flight Lab">
+<meta property="og:title" content="Open Flight Lab · Can the air lift the car?">
+<meta property="og:description" content="Pilot a jet-assisted concept car, try a guided roll over a truck, or inspect recorded OpenFOAM airflow and floor pressure in 3D.">
+<meta property="og:url" content="https://ofl-388349168885.us-central1.run.app/">
+<meta property="og:image" content="https://ofl-388349168885.us-central1.run.app/social.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Four air jets lift a simulated car above a runway at sunset in Open Flight Lab.">
+<meta name="twitter:card" content="summary_large_image">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--txt:#f7f8fc;--muted:#bfd0dc;--warm:#ffbb6a;--ice:#8cf7eb;--tint:rgba(9,19,31,.68);--line:rgba(188,225,255,.23);--pad:clamp(20px,4vw,68px);font:15px/1.4 system-ui,sans-serif}
+html,body,main{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#0b1018;color:var(--txt);font-variant-numeric:tabular-nums}
+main{position:relative;isolation:isolate;user-select:none}
+#stage,.shade,#loading{position:absolute;inset:0;height:100%;width:100%}
+#stage{touch-action:none;outline:none;z-index:-3}
+.shade{pointer-events:none;z-index:-1;background:linear-gradient(180deg,#06101f99,transparent 34%,transparent 62%,#040911df),linear-gradient(90deg,#030b1350,transparent 40%)}
+button{color:inherit;cursor:pointer;font:inherit;border:0;background:none;transition:background-color .15s ease,color .15s ease;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:.6em}
+button:disabled{opacity:.5;cursor:progress}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+button:hover:not(:disabled){color:white;background-color:#253a51}
+button[aria-pressed=true]{color:var(--ice);background:#183443}
+[hidden]{display:none!important}
+button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.bar,.brand,.tabs,.info,.kicker,.playrow,.jets,.time,footer,#readouts,#buttons>div{display:flex;align-items:center}
+.bar{position:absolute;top:max(17px,env(safe-area-inset-top));left:var(--pad);right:var(--pad);height:50px;justify-content:space-between;gap:.6em}
+.brand{font-size:18px;gap:.45em;letter-spacing:-.04em}
+.brand svg{width:28px;color:var(--warm)}
+.brand strong{font:900 21px/1 system-ui;letter-spacing:-.045em}
+.brand span{margin-left:.4em;border-left:1px solid var(--line);padding-left:.82em;color:#d1e0eb;font-weight:470}
+.tabs{position:absolute;left:50%;transform:translateX(-50%);padding:4px;border-radius:26px;background:#081321ce;border:1px solid var(--line)}
+.tabs button{font-size:13px;letter-spacing:.01em;font-weight:620;padding:9px 17px;color:var(--muted);border-radius:20px}
+.tabs button[aria-pressed=true]{color:#071720;background:#c8f4f3}
+.info{font-size:14px;min-height:42px;padding:0 8px;border-radius:20px}
+.info b{font:600 14px/20px serif;display:block;text-align:center;width:22px;height:22px;border:1px solid currentColor;border-radius:50%;color:var(--muted)}
+.heading{position:absolute;top:clamp(88px,14vh,154px);left:var(--pad);pointer-events:none}
+h1,h2{font-weight:590;letter-spacing:-.055em;line-height:1.04;margin:.2em 0 .26em}
+h1{font-size:clamp(30px,4.1vw,68px);text-shadow:0 2px 20px #06142466}
+.kicker,.time small,#readouts span,.jets label{letter-spacing:.14em;text-transform:uppercase;font-size:11px;line-height:1.25;font-weight:700}
+.kicker{color:var(--ice);gap:.62em}
+.kicker i{border-radius:50%;background:currentColor;width:7px;height:7px;box-shadow:0 0 10px #31f4de73}
+#condition{font-size:14px;color:#e0ebf7;text-shadow:0 1px 4px #0a1329}
+.actions{display:grid;gap:6px;position:absolute;right:var(--pad);top:clamp(86px,13vh,150px)}
+.actions button,#restart,#buttons button{background:var(--tint);border:1px solid var(--line);border-radius:12px;font-weight:540;font-size:13px;padding:0 13px;min-height:41px;justify-content:flex-start}
+.actions button[aria-pressed=true]{background:#163741e6;color:var(--ice);border-color:#8cf7eb66}
+#readouts{position:absolute;left:var(--pad);gap:clamp(18px,3vw,43px);bottom:clamp(142px,20vh,220px);align-items:end;text-shadow:0 1px 9px #000a;pointer-events:none}
+#readouts span{color:#c1d2e1;display:block;margin-bottom:2px}
+#readouts strong,.time output{font-weight:540;font-size:clamp(26px,3vw,46px);letter-spacing:-.055em;line-height:1.15}
+#readouts small,.time{color:#cee0ec}
+#strip{height:42px;width:165px;margin-bottom:4px}
+#keyhelp{position:absolute;bottom:clamp(146px,20.3vh,224px);right:var(--pad);color:#d2dfeb;font-size:12px}
+#buttons{display:none}
+.note{position:absolute;left:var(--pad);top:calc(clamp(88px,14vh,154px) + clamp(30px,4.1vw,68px)*1.6 + 53px);font-size:12px;font-weight:650;color:#ffdb99;background:#291c10de;padding:6px 10px;border-radius:6px;max-width:min(56%,430px)}
+.note:empty{display:none}
+.deck{position:absolute;bottom:calc(max(14px,env(safe-area-inset-bottom)));left:var(--pad);right:var(--pad)}
+#chart{width:100%;height:3px;background:#eef5ff36;border-radius:3px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--warm)}
+.playrow{gap:14px;padding:16px 0 13px}
+.go{color:#15100c;background:var(--warm);min-height:48px;border-radius:26px;font-weight:700;min-width:146px;padding:0 1.4em}
+.go svg{fill:currentColor;stroke:none}
+.go:hover:not(:disabled){color:#140c03;background:#ffd293}
+#restart{width:46px;height:46px;border-radius:50%;padding:0;justify-content:center}
+.time{gap:.3em}
+.time output{font-size:24px;font-weight:520;color:white}
+.time small{margin-left:.7em;letter-spacing:.12em;color:var(--ice)}
+.jets{margin-left:auto;gap:16px}
+.jets label{font-size:10px;font-weight:620;color:var(--muted);display:flex;gap:4px;align-items:center}
+.jets label span{margin-right:4px}
+.jets i{display:flex;align-items:flex-end;height:26px;width:5px;background:#ffffff25;border-radius:7px;overflow:hidden}
+.jets i b{width:100%;height:0;background:var(--warm)}
+.jets label:nth-child(2) b{background:var(--ice)}
+.jets label:nth-child(3) b{background:#f87a50}
+footer{font-size:11px;color:#b4c6d3;justify-content:space-between;gap:4px}
+#loading{z-index:3;background:linear-gradient(160deg,#14283c,#070f1b);color:#c6fff7;display:grid;place-items:center;transition:opacity .24s;pointer-events:none;padding:2em}
+dialog{max-height:80dvh;width:min(92%,520px);padding:30px;color:var(--txt);background:#101e2c;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px #0007}
+dialog::backdrop{background:#02060cc7}
+#dismiss{position:absolute;top:7px;right:7px;min-width:44px;min-height:44px;border-radius:50%;font-size:26px}
+dialog h2{font-size:32px;margin-top:16px}
+dialog p{line-height:1.5;font-size:14px;color:#d0dfea}
+dialog .source{font-size:12px}
+a{color:var(--ice)}
+#scale{position:absolute;left:var(--pad);bottom:38%;background:var(--tint);padding:9px 12px;border-radius:8px;font-size:11px}
+@media(max-width:1150px){#strip{display:none}}
+@media(max-width:960px){#keyhelp{display:none}.brand span{display:none}}
+@media(pointer:coarse),(max-width:700px){
+  #keyhelp{display:none}
+  #buttons{display:flex;justify-content:space-between;position:absolute;left:var(--pad);right:var(--pad);bottom:220px}
+  #buttons>div{gap:5px}
+  #buttons button{touch-action:none;justify-content:center;min-width:45px;min-height:47px;padding:0 9px;background:#071421be}
+  #buttons button[data-axis=turn],#buttons button[data-axis=roll]{font-size:20px}
+  #buttons button.held{background:var(--ice);color:#06141a}
+  #buttons .rollKeys button{color:var(--ice);font-size:22px}
+  #buttons .rollKeys button.held{color:#06141a}
+  #readouts{bottom:142px}
+}
+@media(max-width:700px){
+  :root{--pad:16px}
+  .bar{height:42px;top:max(8px,env(safe-area-inset-top))}
+  .tabs{padding:3px}
+  .tabs button{font-size:12px;padding:9px 10px}
+  .info span,.brand strong{display:none}
+  .info{min-width:40px}
+  .heading{top:calc(max(8px,env(safe-area-inset-top)) + 64px)}
+  .kicker{font-size:10px}
+  #condition{font-size:11.5px}
+  .note{top:calc(max(8px,env(safe-area-inset-top)) + 148px);font-size:11px;background-color:#291c10d6}
+  .actions{top:calc(max(8px,env(safe-area-inset-top)) + 61px);gap:5px;grid-template-columns:repeat(2,43px)}
+  .actions button{height:48px;padding:0;display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:9px}
+  .actions svg{width:16px}
+  .deck{bottom:max(10px,env(safe-area-inset-bottom))}
+  .playrow{gap:8px;padding:11px 0}
+  .go{font-size:13px;min-width:116px;padding:0 13px;min-height:44px}
+  #restart{height:42px;width:42px}
+  .time{margin-left:auto}
+  .time output{font-size:21px}
+  .time small{font-size:9px;max-width:80px}
+  #readouts{gap:0;right:var(--pad);bottom:calc(130px + env(safe-area-inset-bottom));justify-content:space-between}
+  #readouts span{font-size:9px;letter-spacing:.08em}
+  #readouts strong{font-size:24px}
+  #readouts small{font-size:11px}
+  .jets{display:none}
+  #buttons{bottom:calc(196px + env(safe-area-inset-bottom))}
+  footer{font-size:10px;display:grid;gap:3px}
+  .credits{font-size:9px}
+  #scale{bottom:41%;left:var(--pad)}
+}
+@media(max-width:355px){#buttons button{min-width:40px;padding:0 6px}.go{min-width:98px}.heading h1{font-size:26px}.actions{grid-template-columns:repeat(2,39px)}#condition{font-size:10px}.time small{max-width:58px}.tabs button{padding:8px}}
+@media(max-width:428px){
+  #buttons{left:10px;right:10px;gap:clamp(3px,1.8vw,12px)}
+  #buttons>div{gap:clamp(2px,1vw,5px);flex:2 1 0;min-width:0}
+  #buttons>div:last-child{flex:3.1 1 0}
+  #buttons button{flex:1;min-width:0;padding:0 1px}
+}
+@media(max-width:360px){#buttons button{font-size:11px}}
+@media(max-height:650px){
+  .heading{top:62px}.heading h1{font-size:26px}
+  .bar{top:3px}.actions{top:62px;gap:4px}.note{top:132px}
+  .actions button{min-height:36px}
+  #buttons{bottom:164px}
+  #readouts{bottom:108px}.playrow{padding:8px 0}
+  #readouts strong{font-size:20px}#readouts span{font-size:9px}
+  .go,#restart{min-height:36px;height:36px}.deck{bottom:6px}
+}
+@media(max-height:530px) and (min-aspect-ratio:1/1){
+  .heading h1,#keyhelp,#strip,.jets,.info span,.brand span{display:none}
+  .bar{height:36px}.actions{top:48px;grid-template-columns:repeat(2,46px)}.actions button{font-size:9px;padding:0 2px;flex-direction:column;gap:1px}.actions svg{width:14px}
+  #readouts{bottom:86px}#buttons{bottom:86px;left:auto}#buttons button{min-width:38px;min-height:36px}
+  .note{top:104px;font-size:10px}#condition{font-size:11px}footer{font-size:9px;display:flex}
+}
+
+/* Assisted crossing. Keep the flight controls and the solver player separate. */
+#guidance{display:flex;align-items:center;gap:10px;margin-top:10px;width:fit-content;pointer-events:auto;
+  border-radius:13px;background:#071421d4;box-shadow:inset 0 0 0 1px #b9ebfa26;overflow:hidden}
+#use-guidance{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;
+  padding:0 12px;font-weight:650;font-size:13px;touch-action:manipulation;white-space:nowrap}
+#use-guidance:focus-visible{outline-offset:-3px}
+#guide-reading{display:grid;gap:2px;padding-right:12px;min-width:104px;font-size:12px}
+#guide-reading b{font-weight:600;color:var(--ice)}
+#guide-reading span{color:var(--warm)}
+#guide-curve{width:96px;height:36px;display:block}
+.heading>.note{position:static;margin:6px 0 0;width:fit-content}
+@media(max-width:700px){
+  #guidance{gap:6px;margin-top:8px}
+  #use-guidance{gap:3px;padding:0 8px;font-size:11.5px}
+  #use-guidance svg{width:16px}
+  #guide-curve{width:64px;height:31px}
+  #guide-reading{font-size:10.6px;min-width:91px;padding-right:7px}
+}
+@media(max-width:383px),(max-height:565px){#guide-curve{display:none}}
+@media(max-height:530px) and (min-aspect-ratio:1/1){
+ #guidance{margin-top:3px}
+ #use-guidance{font-size:11px;min-height:34px}
+ #guide-reading{font-size:10px}
+}
+
+/* Open Flight Lab */
+#details a{color:var(--ice);text-underline-offset:3px}
+#details a:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#details pre{overflow-wrap:anywhere}
+
+.brand{min-width:0}
+.brand>svg{flex:0 0 28px;width:28px;height:28px}
+.brand .ofl-name{display:inline;font:900 18px/1 system-ui,sans-serif;letter-spacing:-.035em;white-space:nowrap}
+.brand .ofl-abbr{display:none;margin:0;padding:0;border:0;color:inherit;font:800 14px/1 system-ui,sans-serif;letter-spacing:-.02em}
+.loading-brand{white-space:nowrap}
+.loading-brand .load-brand-name{margin:0;padding:0;border:0;color:inherit;font:inherit;letter-spacing:inherit}
+.ofl-cta{display:flex;flex-wrap:wrap;gap:7px;max-width:100%;margin:12px 0 16px;font:600 12px/1.2 system-ui,sans-serif}
+.ofl-cta a{display:inline-flex;align-items:center;min-height:28px;padding:6px 10px;border:1px solid #8cf7eb66;border-radius:14px;color:#8cf7eb;background:#081321;text-decoration:none}
+.ofl-cta a:hover{border-color:#ffbb6a;color:#ffbb6a}
+.ofl-cta a:focus-visible{outline:2px solid #ffbb6a;outline-offset:3px}
+@media(max-width:960px){.brand .ofl-name{display:none}.brand .ofl-abbr{display:inline}}
+@media(max-width:420px){.brand .ofl-abbr{display:none}}
+
+</style>
+<style>/* Two independent recording types share a clock and takeover action. */
+#study:not(.motion) [id^="motion-"],
+#study.motion :is(.switch,#field-outline,#field-zoom,#scale),
+#study.motion button[hidden]{display:none}
+#study.motion .field-options{pointer-events:auto}
+#lab.tunnel .actions,#lab.tunnel #buttons,#lab.tunnel #chart,#lab.tunnel #keyhelp,#lab.tunnel .shade,#lab.tunnel #strip{display:none}
+#study button,#case-choice{font:600 13px/1.28 system-ui,sans-serif;border:1px solid #87aab83f;min-height:40px;padding:7px 12px;border-radius:11px;color:#d5e5f1;background:#0a1e34}
+#study button[aria-pressed="true"] {background:#224753;border-color:#6acecc75;color:#a6fff3}
+#study button:hover{box-shadow:inset 0 0 0 1px #a9c8e077}
+#study .switch{display:inline-flex}
+#study .switch button:first-child{border-radius:11px 0 0 11px}
+#study .switch button:last-child{border-radius:0 11px 11px 0}
+#study .field-options{position:absolute;right:var(--pad);top:99px;display:flex;gap:8px;align-items:center;justify-content:flex-end}
+#field-box{position:absolute;inset:165px 9% 228px;pointer-events:none}
+#lab #scale{left:auto;right:var(--pad);bottom:151px;width:clamp(206px,26vw,380px);font-weight:530;font-size:13px;padding:0;background:none}
+#scale>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#scale #clipped{color:#a6c6d8;font-size:11px}
+#scale-bar{height:9px;border:1px solid #c7e7ff33;margin:4px 0;border-radius:8px}
+#field-slider{position:absolute;width:100%;height:25px;top:-14px;margin:0;accent-color:var(--ice);cursor:ew-resize;touch-action:none}
+@media(max-width:990px),(max-height:715px){
+  #study .field-options{top:95px;gap:6px}
+  #study button,#case-choice{font-size:12px;padding:6px 9px}
+  #lab #scale{bottom:145px;font-size:12px;width:240px}
+  #field-box{inset:163px 4% 210px}
+}
+@media(max-width:835px){
+  #study .field-options{top:161px;left:var(--pad);right:var(--pad);gap:5px;justify-content:space-between}
+  #study button,#case-choice{font-size:11.5px;padding:6px;min-height:38px}
+  #case-choice{position:absolute;bottom:63px;right:0;max-width:28%}
+  #lab #scale{bottom:calc(204px + env(safe-area-inset-bottom));width:auto;left:var(--pad);right:var(--pad)}
+  #field-box{inset:222px 1% calc(271px + env(safe-area-inset-bottom))}
+  #field-slider{top:-17px}
+}
+@media(max-width:365px){
+  .tabs button{padding:8px 7px;font-size:11.5px}
+  #study button{font-size:11px;padding:4px}
+}
+@media(max-height:720px) and (max-width:835px){
+  #study .field-options{top:124px}
+  #study button,#case-choice{min-height:33px}
+  #case-choice{bottom:42px}
+  #lab #scale{bottom:166px}
+  #field-box{inset:166px 1% 220px}
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1){
+  #lab.tunnel #readouts,#lab.tunnel .heading h1,#lab.tunnel #condition{display:none}
+  #study .field-options{left:auto;top:45px}
+  #case-choice{position:static;max-width:110px}
+  #study button,#case-choice{font-size:11px;padding:4px;min-height:32px}
+  #lab #scale{width:200px;bottom:119px;left:var(--pad);font-size:11px}
+  #field-box{inset:83px 8% 108px 32%}
+  #field-slider{top:-14px}
+}
+
+#study #try-state{position:absolute;top:150px;right:var(--pad);color:#9cfaef;background:#103438;z-index:2}
+@media(max-width:1030px){
+  #study #try-state{top:142px}
+}
+@media(max-width:835px){
+  #study #try-state{top:auto;bottom:calc(272px + env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 14px}
+  #field-box{bottom:calc(320px + env(safe-area-inset-bottom))}
+}
+@media(max-height:670px) and (max-width:835px){
+  #study #try-state{bottom:223px}
+  #field-box{bottom:262px}
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1){
+  #study #try-state{left:var(--pad);right:auto;transform:none;top:auto;bottom:180px}
+  #field-box{bottom:108px}
+}
+
+/* Five meters share the existing instrument row. Stack units on phones. */
+#readouts>div{white-space:nowrap}
+#airUsed{min-width:0}
+@media(max-width:700px){
+  #readouts{left:var(--pad);right:var(--pad);gap:4px;justify-content:space-between}
+  #readouts span{font-size:8.5px;letter-spacing:0;line-height:1.2}
+  #readouts strong{display:block;font-size:clamp(18px,5.4vw,24px);letter-spacing:-.055em;line-height:1.1}
+  #readouts small{display:block;font-size:10px;line-height:1.15;margin-top:1px}
+}
+@media(max-width:700px) and (max-height:650px){
+  #readouts{bottom:108px}
+}
+@media(max-height:530px) and (min-aspect-ratio:1/1){
+  #readouts{left:var(--pad);right:var(--pad);bottom:132px;gap:6px;justify-content:space-between}
+  #readouts span{font-size:8.5px;letter-spacing:0}
+  #readouts strong{display:inline;font-size:19px}
+  #readouts small{display:inline;font-size:10px;margin-left:2px}
+}
+
+#study.motion #scale {display:block}
+#study.motion #field-box {pointer-events:auto;cursor:grab;touch-action:none;top:205px}
+#study.motion #field-box:active {cursor:grabbing}
+#section-tools {display:none}
+#study.motion #section-tools {display:flex;position:absolute;right:calc(var(--pad) + 160px);top:150px;gap:6px;z-index:3}
+#slice-menu {position:relative}
+#slice-menu summary {display:flex;align-items:center;gap:6px;height:100%;cursor:pointer;border:1px solid #60979788;border-radius:11px;padding:0 11px;background:#103438;color:#acfff5;font:600 13px system-ui}
+#slice-menu summary::after {content:'▾'}
+#slice-menu output {font-variant-numeric:tabular-nums}
+.slice-panel {position:absolute;top:calc(100% + 6px);right:0;width:min(312px,90vw);padding:12px;border-radius:15px;background:#091b30f7;border:1px solid #719db86b;box-shadow:0 12px 36px #0007}
+.slice-panel div,.slice-panel label {display:flex;gap:4px;align-items:center;font-size:13px}
+.slice-panel button {flex:auto}
+.slice-panel input {width:100%;height:28px;accent-color:#83ebdf;min-width:0;margin:6px 0;touch-action:none}
+@media(max-width:1030px){#study.motion #section-tools{top:142px}}
+@media(max-width:835px){
+ #study.motion #section-tools{top:205px;right:var(--pad);left:var(--pad);justify-content:center}
+ #study.motion #field-box{top:248px;bottom:306px}
+ #slice-menu summary{font-size:11px;padding:0 6px}
+ #study.motion #try-state{bottom:260px}
+}
+@media(max-width:835px) and (max-height:720px){
+ #study.motion #section-tools{top:162px}
+ #study.motion #field-box{top:200px;bottom:255px}
+ #study.motion #try-state{bottom:218px}
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1){
+ #study.motion #section-tools{top:84px;left:auto;right:var(--pad)}
+ #study.motion #field-box{top:123px;bottom:110px}
+ #study.motion #try-state{bottom:180px}
+}
+
+.slice-panel [role="group"]{margin-top:8px}
+</style>
+<style>
+/* Keep the live HUD typography and baseline. The recorded view has its own
+   recording selector and color key, so reserve space for those on small screens. */
+#lab.tunnel .heading,#lab.tunnel #readouts{pointer-events:none;text-shadow:0 1px 6px #03101c,0 2px 14px #03101c}
+#lab.tunnel #scale{font-variant-numeric:tabular-nums}
+#lab.tunnel .time output{white-space:nowrap}
+footer{justify-content:flex-start}
+#lab .time output{font-variant-numeric:tabular-nums}
+#lab.tunnel #field-slider{top:-16px}
+#lab.tunnel .go{white-space:nowrap}
+#lab.tunnel .shade{display:block;background:linear-gradient(180deg,#06101f55,transparent 32%,transparent 66%,#04091185);z-index:-1}
+#details{overscroll-behavior:contain;scrollbar-width:thin;padding:min(6vw,28px);line-height:1.44}
+#details h2{padding-right:20px;font-size:clamp(26px,5vw,33px)}
+#details .source{font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+#details details{border-top:1px solid var(--line);margin-top:8px}
+#details summary{color:var(--ice);cursor:pointer;font-size:14px;font-weight:620;padding:12px 0}
+#details details[open]>summary{padding-bottom:4px}
+#details summary:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+#details pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#cad9e4}
+#details strong{color:#fff}
+#details .kbd{color:var(--ice)}
+#details .mode-notes{margin:12px 0 18px}
+#details .mode-notes p{margin:10px 0}
+#details .mode-notes b{color:var(--ice)}
+#details p{line-height:1.45}
+#dismiss{z-index:1}
+#loading{z-index:9;padding:0;background:radial-gradient(ellipse at 65% 90%,#0d3140 0%,transparent 72%),linear-gradient(156deg,#122436,#08131f 70%);color:#f2f7fd}
+#loading[data-phase="start"]{pointer-events:auto}
+#loading .flight-progress{width:min(76vw,366px);font-variant-numeric:tabular-nums}
+.loading-brand,.loading-stat{display:flex;align-items:center}
+.loading-brand{font:850 17px/1 system-ui;letter-spacing:-.045em;margin-bottom:34px;gap:9px}
+.loading-brand svg{color:var(--warm);width:25px}
+.loading-brand span{font:490 16px/1 system-ui;letter-spacing:-.015em;color:#d1e0eb;border-left:1px solid #50606f;margin-left:2px;padding-left:11px}
+.loading-stat{justify-content:space-between;gap:10px;line-height:1.1;align-items:baseline}
+#loadName{font-size:clamp(28px,6.4vw,42px);letter-spacing:-.045em;font-weight:620}
+.pct{font-size:16px;color:var(--ice);font-weight:600}
+.pct b{font:inherit}
+#loadBar{border-radius:20px;height:5px;background:#a9cfde35;overflow:hidden;margin:18px 0 12px}
+#loadFill{width:100%;height:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#35c9c4,#b2f8ea);border-radius:inherit}
+#loadStage{font-size:14px;color:#c3d8e4}
+#loadBar[hidden]+#loadStage{margin-top:12px;color:#ffe1a7}
+#loading:has(#loadBar[hidden]) .pct{display:none}
+#loading[data-phase="switch"]{pointer-events:none;align-items:start;top:calc(max(12px,env(safe-area-inset-top)) + 62px);height:auto;background:none}
+#loading[data-phase="switch"] .flight-progress{width:min(78vw,290px);padding:12px 16px 10px;border-radius:14px;background:#091a2bf5;box-shadow:0 4px 26px #03091466;border:1px solid var(--line)}
+#loading[data-phase="switch"] .loading-brand{display:none}
+#loading[data-phase="switch"] #loadName{font-size:16px;letter-spacing:-.02em}
+#loading[data-phase="switch"] .pct{font-size:13px}
+#loading[data-phase="switch"] #loadBar{margin:8px 0 6px;height:4px}
+#loading[data-phase="switch"] #loadStage{font-size:12px}
+@media(prefers-reduced-motion:no-preference){#loadFill{transition:transform .16s ease-out}}
+#lab.tunnel #scale{background:linear-gradient(180deg,#03111f9e,transparent);text-shadow:0 1px 4px #061224}
+#lab.tunnel #scale #clipped{white-space:nowrap;color:#d4e6f5}
+#lab.tunnel .heading h1{white-space:nowrap}
+@media(min-width:836px){
+  #lab.tunnel #scale{width:clamp(275px,26vw,380px)}
+}
+@media(max-width:835px) and (min-height:541px){
+  #lab.tunnel #scale{bottom:calc(199px + env(safe-area-inset-bottom))}
+  #lab.tunnel .field-options{top:calc(max(8px,env(safe-area-inset-top)) + 153px)}
+  #lab.tunnel #section-tools{top:calc(max(8px,env(safe-area-inset-top)) + 197px)}
+  #lab.tunnel #try-state{bottom:calc(258px + env(safe-area-inset-bottom))}
+  #lab.tunnel .heading{top:calc(max(8px,env(safe-area-inset-top)) + 64px)}
+  #lab.tunnel #readouts{left:var(--pad);right:var(--pad);gap:4px;justify-content:space-between}
+}
+@media(min-width:701px) and (max-width:835px) and (min-height:541px){
+  #lab.tunnel #readouts{bottom:calc(130px + env(safe-area-inset-bottom))}
+  #lab.tunnel .heading{top:80px}
+  #lab.tunnel .heading h1{font-size:30px}
+  #lab.tunnel .field-options{top:174px}
+  #lab.tunnel #section-tools{top:218px}
+  #lab.tunnel .heading #condition{font-size:12px}
+}
+@media(max-width:700px) and (min-height:651px) and (max-height:720px){
+  #lab.tunnel .field-options{top:calc(max(8px,env(safe-area-inset-top)) + 144px)}
+  #lab.tunnel #section-tools{top:calc(max(8px,env(safe-area-inset-top)) + 181px)}
+  #lab.tunnel #scale{bottom:calc(193px + env(safe-area-inset-bottom))}
+  #lab.tunnel #try-state{bottom:calc(244px + env(safe-area-inset-bottom))}
+}
+@media(max-width:835px) and (min-height:541px) and (max-height:650px){
+  #lab.tunnel .heading{top:calc(max(3px,env(safe-area-inset-top)) + 59px)}
+  #lab.tunnel .heading h1{font-size:26px;margin:.13em 0 .16em}
+  #lab.tunnel .field-options{top:calc(max(3px,env(safe-area-inset-top)) + 127px)}
+  #lab.tunnel #section-tools{top:calc(max(3px,env(safe-area-inset-top)) + 165px)}
+  #lab.tunnel #scale{bottom:calc(170px + env(safe-area-inset-bottom))}
+  #lab.tunnel #try-state{bottom:calc(221px + env(safe-area-inset-bottom))}
+  #lab.tunnel #readouts{bottom:calc(108px + env(safe-area-inset-bottom))}
+}
+@media(max-width:365px){
+  #lab.tunnel .go{padding:0 10px;gap:4px;font-size:12px}
+  #lab.tunnel .playrow{gap:6px}
+  #lab.tunnel .time{gap:.24em}
+  #lab.tunnel .time small{margin-left:.3em}
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1){
+  #lab.tunnel .field-options{top:48px;left:auto;right:var(--pad)}
+  #lab.tunnel #section-tools{left:auto;right:var(--pad);top:84px}
+  #lab.tunnel #try-state{left:var(--pad);bottom:162px;right:auto;top:auto}
+  #lab.tunnel .heading{top:55px}
+  #lab.tunnel #condition{display:none}
+  #lab.tunnel #scale{left:var(--pad);right:auto;width:min(206px,25vw);bottom:91px}
+  #lab.tunnel #readouts{display:flex;left:32%;right:var(--pad);bottom:90px;gap:5px;justify-content:space-between}
+  #lab.tunnel #readouts strong{font-size:18px}
+  #lab.tunnel #readouts small{font-size:10px}
+  #lab.tunnel #readouts span{font-size:8.5px}
+  #lab.tunnel #scale-title{font-size:10px;line-height:1.04}
+  #lab.tunnel #scale{font-size:10px}
+}
+@media(max-height:540px) and (max-width:760px) and (min-aspect-ratio:1/1){
+  #lab.tunnel #readouts strong{font-size:15px}
+  #lab.tunnel #readouts small{font-size:9px}
+  #lab.tunnel #readouts span{font-size:8px;letter-spacing:0}
+  #lab.tunnel #scale{width:24vw;bottom:84px}
+  #lab.tunnel #scale>div{gap:4px}
+  #lab.tunnel #scale #clipped{font-size:9px}
+  #lab.tunnel #try-state{bottom:150px}
+}</style>
+
+<style>
+/* Recorded controls: navy/mint instrument pills, right-aligned and self-contained. */
+#study .field-options {
+  position: fixed;
+  z-index: 12;
+  top: 102px;
+  right: var(--pad);
+  left: auto;
+  width: min(256px, calc(100vw - 2 * var(--pad)));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  pointer-events: none;
+}
+#study .field-options > * { pointer-events: auto; }
+#study .case-picker {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  overflow: hidden;
+  border: 1px solid rgba(135, 170, 184, .25);
+  border-radius: 12px;
+  background: #0a1e34e8;
+  box-shadow: 0 6px 22px #020b1660;
+}
+#study .case-picker label {
+  flex: none;
+  padding: 0 9px 0 11px;
+  color: #9db8c8;
+  font: 700 10px/1 system-ui, sans-serif;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+#study #case-choice {
+  position: static;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-left: 1px solid rgba(135, 170, 184, .2);
+  border-radius: 0;
+  background: #0a1e34;
+  color: #d5e5f1;
+  font: 600 12.5px/1.2 system-ui, sans-serif;
+  color-scheme: dark;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#study #case-choice:focus-visible,
+#study #slice-menu summary:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: -3px;
+}
+#study .floor-grid,
+#study .motion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#study .floor-grid .switch { display: contents; }
+#study:not(.motion) .motion-grid { display: none; }
+#study.motion .floor-grid { display: none; }
+#study .motion-grid > button,
+#study .floor-grid button,
+#study #slice-menu summary {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(135, 170, 184, .25);
+  border-radius: 11px;
+  background: #0a1e34e8;
+  color: #d5e5f1;
+  box-shadow: 0 6px 22px #020b1640;
+  font: 600 12.5px/1.2 system-ui, sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#study .motion-grid > button:hover,
+#study .floor-grid button:hover,
+#study #slice-menu summary:hover {
+  background: #16344d;
+  color: #f7f8fc;
+  box-shadow: inset 0 0 0 1px rgba(169, 200, 224, .45);
+}
+#study button[aria-pressed="true"] {
+  background: #224753;
+  border-color: rgba(106, 206, 204, .46);
+  color: #a6fff3;
+}
+#study #slice-menu {
+  position: relative;
+  display: block;
+  min-width: 0;
+  height: 100%;
+}
+#study #slice-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  list-style: none;
+  color: #acfff5;
+  background: #103438e8;
+  border-color: rgba(96, 151, 151, .53);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#study #slice-menu summary::-webkit-details-marker { display: none; }
+#study #slice-menu summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 1px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .15s ease;
+}
+#study #slice-menu[open] summary {
+  background: #183f42;
+  border-color: rgba(140, 247, 235, .65);
+}
+#study #slice-menu[open] summary::after { transform: translate(-0px, 2px) rotate(225deg); }
+#study #slice-menu[open] { z-index: 40; }
+#study .slice-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 7px);
+  right: 0;
+  width: min(312px, calc(100vw - 2 * var(--pad)));
+  max-height: min(450px, calc(100dvh - 330px));
+  margin: 0;
+  padding: 11px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border: 1px solid rgba(113, 157, 184, .42);
+  border-radius: 14px;
+  background: #091b30fa;
+  box-shadow: 0 16px 42px #0009;
+  color: var(--txt);
+  touch-action: pan-y;
+}
+#study .slice-panel .panel-top {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+#study .slice-panel #motion-rate-slot {
+  display: flex;
+  flex: 0 0 62px;
+  margin: 0;
+}
+#study .slice-panel #motion-force { flex: 1 1 auto; }
+#study .slice-panel button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+#study #field-rate { width: 100%; padding-inline: 4px; }
+#study .slice-panel .slice-views,
+#study .slice-panel .panel-toggles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 7px 0 0;
+}
+#study .slice-panel .slice-views button,
+#study .slice-panel .panel-toggles button { font-size: 11.5px; padding-inline: 3px; }
+#study .slice-panel .offset-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 2px 0;
+  color: #a9c2d2;
+  font-size: 11px;
+}
+#study #section-offset {
+  color: var(--ice);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+#study .slice-panel .alpha-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin-top: 4px;
+  color: #d5e5f1;
+  font-size: 12px;
+}
+#study .slice-panel .alpha-row input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 30px;
+  margin: 0;
+  accent-color: #83ebdf;
+  touch-action: pan-x;
+}
+#study .slice-panel .flow-scale {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+#floor-rate-slot:empty { display: none; }
+#study #floor-rate-slot { display: block; margin: 0; }
+#study #floor-rate-slot:empty { display: none; }
+#study #floor-rate-slot #field-rate { width: 100%; min-height: 38px; }
+#study #try-state {
+  position: static;
+  inset: auto;
+  align-self: flex-end;
+  transform: none;
+  max-width: 100%;
+  min-height: 38px;
+  margin: 0;
+  padding: 7px 12px;
+  white-space: nowrap;
+  color: #9cfaef;
+  background: #103438ee;
+  border-color: rgba(106, 206, 204, .42);
+  border-radius: 11px;
+  font: 600 12.5px/1.2 system-ui, sans-serif;
+  box-shadow: 0 6px 20px #020b1650;
+  touch-action: manipulation;
+}
+
+@media (max-width: 835px) {
+  #study .field-options { top: 190px; width: min(264px, calc(100vw - 2 * var(--pad))); }
+}
+@media (max-width: 700px) and (min-height: 541px) {
+  #study .field-options { top: 212px; gap: 6px; }
+  #study .case-picker, #study #case-choice { min-height: 38px; }
+  #study .motion-grid > button, #study .floor-grid button,
+  #study #slice-menu summary, #study #try-state, #study #floor-rate-slot #field-rate { min-height: 40px; }
+}
+@media (max-width: 700px) and (min-height: 541px) and (max-height: 650px) {
+  #study .field-options { top: 174px; gap: 4px; }
+  #study .case-picker, #study #case-choice,
+  #study .motion-grid > button, #study .floor-grid button,
+  #study #slice-menu summary, #study #try-state, #study #floor-rate-slot #field-rate { min-height: 32px; }
+  #study #case-choice { font-size: 11.5px; padding-block: 4px; }
+  #study .motion-grid, #study .floor-grid { gap: 4px 6px; }
+  #study .motion-grid > button, #study .floor-grid button,
+  #study #slice-menu summary, #study #try-state { font-size: 11.5px; padding-block: 4px; }
+  #study #floor-rate-slot #field-rate { margin-top: 0; }
+  #study .field-options { row-gap: 4px; }
+  #study .slice-panel { max-height: calc(100dvh - 290px); }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) {
+  #study .field-options {
+    top: max(40px, calc(env(safe-area-inset-top) + 34px));
+    right: var(--pad);
+    left: auto;
+    width: min(248px, 43vw);
+    gap: 4px;
+  }
+  #study .case-picker, #study #case-choice { min-height: 32px; }
+  #study .case-picker label { padding-inline: 8px; font-size: 9px; }
+  #study #case-choice { font-size: 11.5px; padding: 3px 6px; }
+  #study .motion-grid, #study .floor-grid { gap: 4px 5px; }
+  #study .motion-grid > button, #study .floor-grid button,
+  #study #slice-menu summary, #study #try-state, #study #floor-rate-slot #field-rate {
+    min-height: 36px;
+    font-size: 11.5px;
+    padding: 4px 6px;
+  }
+  #study .slice-panel {
+    top: calc(100% + 5px);
+    width: min(300px, calc(100vw - 2 * var(--pad)));
+    max-height: calc(100dvh - 166px);
+    padding: 8px;
+  }
+  #study .slice-panel button { min-height: 34px; font-size: 11px; }
+  #study .slice-panel .slice-views,
+  #study .slice-panel .panel-toggles { margin-top: 5px; gap: 4px; }
+  #study .slice-panel .alpha-row { min-height: 32px; margin-top: 2px; }
+}
+/* Match the live instrument band. Keep the middle of the glass for the car. */
+#lab.tunnel #study .field-options {
+  --tool-size: 56px;
+  position: fixed; top: max(91px,calc(env(safe-area-inset-top) + 82px));
+  right: var(--pad); left:auto; width:calc(2 * var(--tool-size) + 6px);
+  gap:6px; align-items:stretch; pointer-events:none;
+}
+#lab.tunnel #study .case-picker {
+  border-radius:11px; display:block; min-height:0; width:100%;
+  position:relative; border-color:#87aab850; flex-shrink:0;
+}
+#study .case-picker label { position:absolute; left:-1000px; }
+#study .case-picker::after {
+  content:""; width:6px; height:6px; position:absolute; right:12px; top:41%;
+  transform:rotate(45deg); border:solid #84e7df; border-width:0 1.7px 1.7px 0;
+  pointer-events:none;
+}
+#lab.tunnel #study #case-choice {
+  -webkit-appearance:none; appearance:none; position:static; width:100%;
+  margin:0; padding:0 20px 0 9px; height:37px; min-height:0; border:0;
+  display:block; font-size:12px; line-height:1.25; background:#0a1e34aa;
+}
+#lab.tunnel #study :is(.motion-grid,.floor-grid) { gap:6px; }
+#lab.tunnel #study :is(.motion-grid>button,.floor-grid button,#slice-menu summary) {
+  border-radius:12px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:4px; min-height:0; height:51px; width:100%;
+  letter-spacing:0; font-size:10.5px; font-weight:500; padding:0; line-height:1.1;
+  background:#0a1e34b8; border-color:#87aab84f; color:#edfbff;
+}
+#lab.tunnel #study :is(.floor-grid button[aria-pressed=true],#slice-menu[open] summary) {
+  color:#affff7; background:#16474fe8; border-color:#7dbfbc99;
+}
+#study :is(.motion-grid,.floor-grid) .tool-glyph {
+  width:18px; height:18px; fill:none; stroke:currentColor;
+  stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0;
+}
+#lab.tunnel #study #slice-menu summary::after { display:none }
+#lab.tunnel #study #slice-menu { height:auto }
+#lab.tunnel #study #slice-menu .slice-panel {
+  top:calc(100% + 7px); right:0; max-height:min(428px,calc(100dvh - 273px - env(safe-area-inset-bottom)));
+  text-shadow:none;
+}
+#lab.tunnel #study .replay-actions { display:flex; flex-direction:column; align-items:center; gap:6px; }
+#lab.tunnel #study #floor-rate-slot { width:100% }
+#lab.tunnel #study #try-state { position:static; inset:auto; transform:none; width:100%; min-height:35px; font-size:11.5px; padding:5px; align-self:center; }
+#lab.tunnel #study.motion #field-box { top:138px; bottom:212px; left:3%; right:3%; }
+#lab.tunnel #study #floor-rate-slot #field-rate { min-height:33px; font-size:12px }
+#lab.tunnel #study .motion-grid button[hidden] { display:none }
+#lab.tunnel #study.motion #scale { display:block }
+@media(max-width:835px) and (min-height:541px) {
+  #lab.tunnel #study .field-options { --tool-size:53px; top:calc(max(8px,env(safe-area-inset-top)) + 61px); }
+  #lab.tunnel #study .replay-actions {
+    flex-direction:row; position:fixed; left:50%;transform:translateX(-50%);right:auto;
+    width:max-content;max-width:85vw;
+    bottom:calc(256px + env(safe-area-inset-bottom));
+  }
+  #lab.tunnel #study #try-state { width:auto; padding:6px 14px; font-size:12px }
+  #lab.tunnel #study #floor-rate-slot { width:57px }
+  #lab.tunnel #study.motion #field-box { top:151px; bottom:calc(254px + env(safe-area-inset-bottom)); }
+  #lab.tunnel .heading { max-width:calc(100vw - 145px - var(--pad)); }
+  #lab.tunnel .heading h1 { font-size:clamp(21px,7vw,30px); }
+  #lab.tunnel .heading #condition { white-space:normal; line-height:1.25 }
+  #lab.tunnel #study :is(.motion-grid>button,.floor-grid button,#slice-menu summary) { height:46px; font-size:10px; }
+  #lab.tunnel #study :is(.motion-grid,.floor-grid,.field-options){ gap:5px }
+  #lab.tunnel #study #slice-menu .slice-panel {max-height:calc(100dvh - 230px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+@media(max-width:835px) and (min-height:541px) and (max-height:720px) {
+  #lab.tunnel #study .replay-actions {bottom:calc(244px + env(safe-area-inset-bottom))}
+}
+@media(max-width:835px) and (min-height:541px) and (max-height:650px) {
+  #lab.tunnel #study .field-options {top:calc(max(4px,env(safe-area-inset-top)) + 55px);--tool-size:49px}
+  #lab.tunnel #study :is(.motion-grid>button,.floor-grid button,#slice-menu summary) {height:38px; font-size:9.5px; gap:2px}
+  #lab.tunnel #study #case-choice {height:31px;font-size:11px}
+  #lab.tunnel #study .replay-actions { bottom:auto; left:var(--pad); transform:none; top:calc(max(5px,env(safe-area-inset-top)) + 120px) }
+  #lab.tunnel #study #try-state {padding:4px 8px;min-height:31px;font-size:11.5px}
+  #lab.tunnel #study #floor-rate-slot {width:48px}
+  #lab.tunnel #study.motion #field-box { top:124px; bottom:217px }
+  #lab.tunnel #study #floor-rate-slot #field-rate {min-height:28px}
+  #lab.tunnel #study .tool-glyph {height:15px; width:15px}
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1) {
+  #lab.tunnel #study .field-options { top:46px;--tool-size:54px;gap:4px }
+  #lab.tunnel #study .replay-actions {position:fixed;left:var(--pad);top:auto;right:auto;width:auto;bottom:159px; flex-direction:row}
+  #lab.tunnel #study #try-state {width:auto;padding-inline:10px}
+  #lab.tunnel #study #floor-rate-slot {width:56px}
+  #lab.tunnel #study :is(.motion-grid>button,.floor-grid button,#slice-menu summary) {height:39px; font-size:10px; gap:2px}
+  #lab.tunnel #study #case-choice { height:31px; font-size:11.5px }
+  #lab.tunnel #study #slice-menu .slice-panel {
+    top:auto;right:calc(100% + 70px); position:absolute;bottom:auto;
+    margin-top:-125px; max-height:calc(100dvh - 55px - env(safe-area-inset-bottom));
+    width:min(290px,calc(100vw - 180px));
+  }
+  #lab.tunnel #study.motion #field-box {top:55px; bottom:108px}
+}
+#loadDetail{margin:5px 0 0;font-size:12px;line-height:16px;color:#9fbacc;letter-spacing:.01em;white-space:nowrap}
+#assembly{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin:13px 0 0;padding:0;list-style:none;font:500 12px/1.25 system-ui;color:#c3d8e4}
+#loading[data-phase="start"]:not(:has(#loadBar[hidden])) #assembly{display:grid}
+#assembly li{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap}
+#assembly li::before{content:"";flex:0 0 11px;width:11px;height:11px;border:1px solid #6f899b;border-radius:50%;box-sizing:border-box}
+#assembly li[data-state="pending"]{color:#829cad}
+#assembly li[data-state="active"]{color:#effcf9}
+#assembly li[data-state="active"]::before{border-color:#65e4d5;background:#35c9c4;animation:assemblyPulse 1.4s ease-in-out infinite}
+#assembly li[data-state="done"]{color:#d9f7ef}
+#assembly li[data-state="done"]::before{content:"✓";display:grid;place-items:center;border:0;background:#35c9c4;color:#081b26;font-size:9px;font-weight:900;line-height:1}
+@keyframes assemblyPulse{0%,100%{box-shadow:0 0 0 0 #35c9c466;transform:scale(.86)}50%{box-shadow:0 0 0 4px #35c9c400;transform:scale(1)}}
+@media(min-width:560px){#assembly{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:11px}}
+@media(max-height:520px) and (orientation:landscape){#assembly{margin-top:8px;gap:4px 12px;font-size:11px}#loadDetail{margin-top:4px}#loadDetail[hidden]+#assembly{margin-top:28px}.loading-brand{margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){#assembly li[data-state="active"]::before{animation:none;box-shadow:0 0 0 3px #35c9c433}}
+#loading .pct::before{content:"Overall ";font-weight:500;font-size:11px;letter-spacing:.02em;color:#abc1d0}
+#loadDetail[hidden]+#assembly{margin-top:34px}
+#loading[data-phase="switch"] .flight-progress{width:min(84vw,298px)}
+#loading[data-phase="switch"] #loadDetail{font-size:11.5px;color:#abd2d8;margin-top:3px}
+#loading[data-phase="switch"] #loadStage{font-size:13px}
+#loading[data-phase="start"] #loadStage{font-weight:550}
+/* The replay dock is fixed at z=12 and its popover at 40. */
+#loading[data-phase="switch"]{z-index:50}
+#loading[data-phase="switch"][data-pack]{inset:0;align-items:center;padding:0;background:#020c1866}
+#loading[data-phase="switch"][data-pack] .flight-progress{width:min(86vw,318px);padding:18px 19px 16px;background:linear-gradient(135deg,#11273b,#071827);border:1px solid #68869a80;border-radius:16px;box-shadow:0 12px 38px #0007}
+#loading[data-phase="switch"][data-pack] #loadName{font-size:20px}
+#loading[data-phase="switch"][data-pack] .pct{font-size:15px}
+#loading[data-phase="switch"][data-pack] #loadBar{margin:13px 0 10px;height:5px}
+#loading[data-phase="switch"][data-pack] #loadStage{font-size:14px;font-weight:540}
+#loading[data-phase="switch"][data-pack] #loadDetail{font-size:13px;line-height:17px;margin-top:4px}
+#loading[data-phase="switch"][data-pack] #loadStage:has(+ #loadDetail[hidden]){margin-bottom:21px}
+#loadFill{position:relative;overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+ #loading:not([hidden]) #loadFill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 28%,#ebfffdb0 50%,transparent 72%);animation:loadSheen 1.8s linear infinite}
+ @keyframes loadSheen{0%{transform:translateX(-80%)}100%{transform:translateX(80%)}}
+}
+
+</style>
+</head>
+<body>
+<main id="lab">
+  <canvas id="stage" aria-label="Interactive six-axis vehicle in a fictional flight test. Use the Orbit view to rotate the camera."></canvas>
+  <div class="shade"></div>
+  <header class="bar">
+    <a class="brand" style="color:inherit;text-decoration:none" href="https://github.com/whitexiao007/OFL" target="_blank" rel="noopener noreferrer" title="Open Flight Lab on GitHub" aria-label="Open Flight Lab on GitHub, opens in a new tab"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18.5 12.8 7.2c2.7-2.5 7-2.7 12.7-.8-4.8.7-8.8 2.7-12.2 6.3l-4.8 5.5M7.8 22.2c4.5-1.2 8.8-3.8 12.8-7.8M2.5 23h8.8"/></svg><strong class="ofl-name">Open Flight Lab</strong><span class="ofl-abbr" aria-hidden="true">OFL</span></a>
+    <div class="tabs" id="branches">
+      <button data-mode="guided" aria-pressed="true">Crossing</button><button data-mode="manual" aria-pressed="false">Pilot</button><button data-mode="tunnel" aria-pressed="false">OpenFOAM</button>
+    </div>
+    <button class="info" id="about" aria-label="How it works" title="How it works"><span>How it works</span><b>i</b></button>
+  </header>
+  <section class="heading">
+    <div class="kicker"><i></i><span id="source">Live model · 6 DOF</span></div>
+    <h1 id="headline">The crossing</h1>
+    <div id="condition">Hypothetical external air supply</div>
+    <div id="guidance" hidden>
+      <button id="use-guidance" type="button" aria-pressed="false" title="Track a planned path and forecast touchdown">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c5 0 4-14 9-14s4 14 9 14"/><circle cx="12" cy="5" r="2"/></svg>
+        <span id="guide-title">Guide off</span>
+      </button>
+      <canvas hidden id="guide-curve" width="194" height="72" aria-label="Height over time. Dashed target, teal actual motion and amber prediction."></canvas>
+      <div hidden id="guide-reading"><b>On course</b><span>Forecasting…</span></div>
+    </div>
+  </section>
+  <div class="actions">
+    <button id="camera" title="Change camera (C)"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg><span>Track</span></button>
+    <button id="cutaway" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5"/></svg><span>Cutaway</span></button>
+    <button id="mist" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M2 16h5a3 3 0 1 1-3 3"/></svg><span>Mist</span></button>
+    <button id="loads" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 22V2l-4 5m4-5 4 5M2 12h20l-5-4m5 4-5 4"/></svg><span>Forces</span></button>
+  </div>
+  <section id="readouts" aria-label="Simulation readouts">
+    <div><span id="metric">Rise</span><strong id="rise">0.00</strong> <small>m</small></div>
+    <div><span id="rateTitle">Speed</span><strong id="speed">12.4</strong> <small id="rateUnit">m/s</small></div>
+    <div><span id="turnTitle">Roll</span><strong id="turn">0</strong> <small id="turnUnit">°</small></div>
+    <div id="flowOut"><span>Air force ↑</span><strong id="fz">0.0</strong> <small>kN</small></div>
+    <div id="airUsed" title="Cumulative air discharged through all ten outlets"><span>Air used</span><strong id="airKg">0.0</strong> <small>kg</small></div>
+    <canvas id="strip" width="290" height="68" aria-label="Center height history"></canvas>
+  </section>
+  <div class="note" id="flag" role="status"></div>
+  <div id="keyhelp">W thrust &nbsp; · &nbsp; A D steer &nbsp; · &nbsp; Space lift &nbsp; · &nbsp; Q E roll</div>
+  <div id="buttons" aria-label="Hold a control to change the trajectory">
+    <div>
+      <button data-axis="turn" data-value="-1" aria-label="Left">←</button>
+      <button data-axis="turn" data-value="1" aria-label="Right">→</button>
+    </div>
+    <div class="rollKeys" aria-label="Roll controls">
+      <button data-axis="roll" data-value="-1" aria-label="Roll left">↶</button>
+      <button data-axis="roll" data-value="1" aria-label="Roll right">↷</button>
+    </div>
+    <div>
+      <button data-axis="forward">Push</button><button data-axis="lift">Lift</button><button data-axis="brake">Brake</button>
+    </div>
+  </div>
+  <div id="study" hidden>
+    <div class="field-options">
+      <div class="case-picker">
+        <label for="case-choice">Tape</label>
+        <select id="case-choice" aria-label="Choose recording">
+          <option value="flight">Flight</option>
+          <option value="liftoff">Liftoff</option>
+          <option value="touchdown">Touchdown</option>
+        </select>
+      </div>
+      <div class="floor-grid" aria-label="Field display">
+        <div class="switch">
+          <button id="field-speed" type="button" aria-pressed="true"><svg class="tool-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7 H17 M6 12 H21 M3 17 H15"/></svg><span>Speed</span></button>
+          <button id="field-pressure" type="button" aria-pressed="false"><svg class="tool-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 V13 M5 10 L8 13 L11 10 M16 6 V16 M13 13 L16 16 L19 13 M4 21 H20"/></svg><span>Pressure</span></button>
+        </div>
+        <button id="field-outline" type="button" aria-pressed="true"><svg class="tool-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 H5 C5 13 10 13 10 17 H14 C14 13 19 13 19 17 H21 V12 L18 10 L15 6 H9 L6 11 L3 12 Z"/></svg><span>Outline</span></button>
+        <button id="field-zoom" type="button" aria-pressed="false"><svg class="tool-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 9 H7 M10 6 V12 M10 3 C6 3 3 6 3 10 C3 14 6 17 10 17 C14 17 17 14 17 10 C17 6 14 3 10 3 Z M15 15 L21 21"/></svg><span>Zoom</span></button>
+      </div>
+      <div class="motion-grid" aria-label="Motion events and slice">
+        <button id="motion-release" type="button" title="Jump to all four tires clear"><svg class="tool-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21 H20 M12 18 V4 M7 9 L12 4 L18 9"/></svg><span>Liftoff</span></button>
+        <button id="motion-turn" type="button" title="Jump to inversion"><svg class="tool-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 7 C16 4 12 3 8 5 C4 7 4 14 7 18 C10 21 16 20 18 16 M18 3 V7 H14"/></svg><span>Inverted</span></button>
+        <button id="motion-land" type="button" title="Jump to first contact"><svg class="tool-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21 H20 M12 3 V17 M7 12 L12 17 L17 12"/></svg><span>Landing</span></button>
+        <details id="slice-menu">
+          <summary><svg class="tool-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 L12 7 L21 12 L12 17 Z M4 16 L12 20 L20 16"/></svg><span>Slice</span></summary>
+          <div class="slice-panel">
+            <div class="panel-top">
+              <button id="motion-force" type="button" aria-pressed="true">Forces</button>
+              <div id="motion-rate-slot"><button id="field-rate" type="button" title="Change playback rate" aria-label="Playback speed, 1 times">1×</button></div>
+            </div>
+            <div class="slice-views" role="group" aria-label="Slice position">
+              <button type="button" data-slice="2">Left jets</button>
+              <button type="button" data-slice="1">Center</button>
+              <button type="button" data-slice="0">Right jets</button>
+            </div>
+            <div class="offset-line"><span>Slice offset</span><span id="section-offset">0.000 m</span></div>
+            <div class="panel-toggles" role="group" aria-label="Slice layers">
+              <button type="button" id="section-plane" aria-pressed="true">Plane</button>
+              <button type="button" id="section-lines" aria-pressed="true">Streamlines</button>
+              <button type="button" id="section-wire" aria-pressed="true">Wire</button>
+            </div>
+            <label class="alpha-row" for="section-alpha"><span>Opacity</span><input type="range" id="section-alpha" min="0" max="100" value="87"></label>
+            <div class="flow-scale" role="group" aria-label="Relative air speed color scale">
+              <button type="button" data-limit="140" aria-pressed="true">Flow · 140+</button>
+              <button type="button" data-limit="320" aria-pressed="false">Jet · 320+</button>
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="replay-actions">
+        <button id="try-state" type="button" title="Start a live reduced-model run from the nearest recorded state">Pilot from here ↗</button>
+        <div id="floor-rate-slot"></div>
+      </div>
+    </div>
+    <div id="field-box" aria-hidden="true"></div>
+    <div id="scale">
+      <div><span id="scale-title">Air speed · m/s</span><span id="clipped"></span></div>
+      <div id="scale-bar"></div>
+      <div><span id="lo">0</span><span id="mid">70</span><span id="hi">140</span></div>
+    </div>
+  </div>
+
+  <section class="deck">
+    <input type="range" step="0.001" id="field-slider" hidden aria-label="Recording time">
+    <div id="chart"><div id="fill"></div></div>
+    <div class="playrow">
+      <button id="play" class="go" disabled><svg viewBox="0 0 24 24"><path id="icon" d="M6 3v18l15-9z"/></svg><span>Loading</span></button>
+      <button id="restart" aria-label="Reset simulation" title="Reset (R)"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
+      <div class="time"><output id="seconds">0.00</output> s <small id="phase">READY</small></div>
+      <div class="jets" id="jets" aria-label="Outlet speed indicators"></div>
+    </div>
+    <footer><span id="legend">Optical mist · reduced model</span></footer>
+  </section>
+  <div id="loading" data-phase="start">
+  <div class="flight-progress">
+    <div class="loading-brand"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 18.5 12.8 7.2c2.7-2.5 7-2.7 12.7-.8-4.8.7-8.8 2.7-12.2 6.3l-4.8 5.5M7.8 22.2c4.5-1.2 8.8-3.8 12.8-7.8M2.5 23h8.8"/></svg><span class="load-brand-name">Open Flight Lab</span></div>
+    <div class="loading-stat"><strong id="loadName">Crossing</strong><span class="pct"><b id="loadPercent">0</b>%</span></div>
+    <div id="loadBar" role="progressbar" aria-labelledby="loadName loadStage" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><div id="loadFill"></div></div>
+    <div id="loadStage" role="status" aria-atomic="true">Starting Open Flight Lab</div>
+<p id="loadDetail" aria-hidden="true" hidden></p>
+<ol id="assembly">
+  <li data-state="pending">Exterior</li>
+  <li data-state="pending">Interior</li>
+  <li data-state="pending">Jet system</li>
+  <li data-state="pending">Runway</li>
+</ol>
+
+  </div>
+</div>
+
+</main>
+<dialog id="details" aria-labelledby="help-title">
+  <button id="dismiss" aria-label="Close help">×</button>
+  <div class="kicker">Open Flight Lab</div>
+  <h2 id="help-title">How it works</h2>
+  <nav class="ofl-cta" aria-label="Open Flight Lab source and starter download">
+    <a href="https://github.com/whitexiao007/OFL" target="_blank" rel="noopener noreferrer" aria-label="Open Flight Lab source on GitHub, opens in a new tab">Source</a>
+    <a href="https://github.com/whitexiao007/OFL/raw/refs/heads/main/downloads/flight-lab-skills.zip" download rel="noreferrer" target="_blank" aria-label="Download the Open Flight Lab starter ZIP directly">Download starter</a>
+  </nav>
+  <div class="mode-notes">
+    <p><b>Crossing</b> starts a guided roll over the truck. Hold a control to change the flight. Release it to let the guide recover. A gentle landing with settled wheel contact unlocks the doors and cabin tour.</p>
+    <p><b>Pilot</b> gives you manual control. Hold Lift and a curved arrow together to roll in the air. Use the straight arrows to steer.</p>
+    <p><b>OpenFOAM</b> plays recorded simulations. Drag the timeline or jump to liftoff, inversion or landing. Pick <strong>Pilot from here</strong> to take the nearest saved state into the live model.</p>
+  </div>
+  <p>This is an independent, noncommercial study of a hypothetical car with an external air supply. No Tesla affiliation, measured vehicle specifications or claim of flight capability.</p>
+  <details>
+    <summary>Controls and camera</summary>
+    <p>Tap the camera to cycle through views. Select Orbit to drag around the car. Two taps from Track switch to a fixed curbside camera that follows the car. In the flight replay, drag to orbit and pinch to zoom.</p>
+    <p><strong>Keyboard</strong> · W for rear thrust, S for braking, A/D for steering or sideways thrust, Space for lift, Q/E for roll and the up/down arrows for pitch. P pauses, R resets, C changes camera and V toggles the curbside view.</p>
+    <p><strong>Guide</strong> · Teal shows your height, dashes trace the plan and amber shows a forecast. During the roll a background worker tries four policies every 0.4 s to forecast first tire contact. The local controller keeps tracking if a forecast is late or fails. It can miss the landing.</p>
+  </details>
+  <details>
+    <summary>Flight model and limits</summary>
+    <p>Gravity, air loads and four wheel contacts determine the motion of a 1,800 kg car in six degrees of freedom. The controller requests ten outlet speeds. The browser estimates momentum and adds a small correction fitted to earlier OpenFOAM runs. This model missed its 5% scaled load target.</p>
+    <p><strong>Air used</strong> totals discharge through all ten outlets. Live modes estimate it using area, speed and density. The launch replay uses recorded mass flow. Taking control carries the recorded total into your run. The external supply keeps the modeled mass constant.</p>
+    <p>The truck marks clearance. The tire model cannot resolve a crash. Mist follows the ten simulated outlet speeds. It is an illustrative effect. The OpenFOAM tab uses recorded fields. Amber shows weight, mint shows air force and orange shows road support.</p>
+    <p id="fieldMethod" hidden></p>
+    <p>After landing, the inspection camera holds the final pose while you explore the car. The simulated car still has forward speed. The detailed cabin, animated doors and gold air circuit are design studies.</p>
+  </details>
+  <p class="source"><strong>Vehicle credit</strong> · Adapted from the Roadster showcase by Yipeng Gao and the 3DCodeVerse team. Relit, converted to glTF and modified with an illustrative cabin, doors, air circuit and outlet details. Adapted visuals are under CC BY-NC-SA 4.0.</p>
+  <details><summary>Credits and licenses</summary>
+  <p>Original software and skills © 2026 whitexiao007 and Open Flight Lab contributors, MIT. Original documentation and simulation data are available under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">CC BY 4.0</a>.</p>
+  <p>Adapted visual assets are credited to Yipeng Gao and the 3DCodeVerse team, <a href="https://huggingface.co/datasets/3dcodeverse/3dcodeverse-awesome-showcase/tree/600cc96e3f3578b16013e50d858338e6ee145673/roadster/r01" target="_blank" rel="noreferrer">Roadster r01</a>. Adaptations retain <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>. Redistribution of the complete viewer includes these noncommercial terms. See <a href="https://github.com/whitexiao007/OFL/blob/main/CREDITS.md" target="_blank" rel="noreferrer">asset credits and reuse</a>.</p>
+  <pre style="white-space:pre-wrap">MIT License
+
+Copyright (c) 2026 whitexiao007 and Open Flight Lab contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre>
+  <p>3D rendering · three.js</p>
+<pre style="white-space:pre-wrap">The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre><p><strong>File verification · @noble/hashes</strong><br>Paul Miller wrote the SHA-256 library used to check files when the browser’s built-in check is unavailable.</p><pre style="white-space:pre-wrap">The MIT License (MIT)
+
+Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre></details>
+</dialog>
+
+<script>
+function makeProgress(root, frame = requestAnimationFrame) {
+  const name = root.querySelector('#loadName');
+  const stage = root.querySelector('#loadStage');
+  const percent = root.querySelector('#loadPercent');
+  const bar = root.querySelector('#loadBar');
+  const fill = root.querySelector('#loadFill');
+  let token = null, state = 'idle', value = 0;
+  function write(v, text) {
+    value = v;
+    percent.textContent = String(v);
+    bar.setAttribute('aria-valuenow', String(v));
+    bar.setAttribute('aria-valuetext', v + '%');
+    fill.style.transform = 'scaleX(' + v / 100 + ')';
+    if (text !== undefined && stage.textContent !== text) stage.textContent = text;
+  }
+  return {
+    begin(title, label) {
+      token = {};
+      state = 'active';
+      root.hidden = false;
+      bar.hidden = false;
+      name.textContent = title;
+      write(0, label);
+      return token;
+    },
+    step(t, pct, label) {
+      if (t !== token || state !== 'active' || typeof pct !== 'number' || !Number.isFinite(pct)) return;
+      const n = Math.floor(pct);
+      if (n < 0 || n < value) return;
+      const v = Math.min(99, n);
+      write(v, label);
+    },
+    finish(t) {
+      if (t !== token || state !== 'active') return;
+      state = 'finishing';
+      write(100, stage.textContent);
+      frame(() => frame(() => {
+        if (t !== token || state !== 'finishing') return;
+        root.hidden = true;
+        state = 'idle';
+        token = null;
+      }));
+    },
+    fail(t, message) {
+      if (t !== token || state !== 'active') return;
+      state = 'failed';
+      bar.hidden = true;
+      stage.textContent = message;
+    },
+    active() { return token; }
+  };
+}
+
+// A progress milestone corresponds to completed work. Only the brief success
+// confirmation is timed. The page underneath is usable as soon as it is ready.
+(() => {
+  const root = document.getElementById('loading');
+  const labels = {guided:'Crossing',manual:'Pilot',tunnel:'OpenFOAM'};
+  const paint = makeProgress(root, callback => {
+    if (current === initial) return requestAnimationFrame(callback);
+    // Leave the unobtrusive meter visible briefly even for instant, cached modes.
+    const delay = 360 - (performance.now() - started);
+    if (delay > 5) return setTimeout(() => requestAnimationFrame(callback), delay);
+    return requestAnimationFrame(callback);
+  });
+  const initial = paint.begin(labels.guided, 'Starting Open Flight Lab');
+  let current = initial;
+  let started = 0;
+// driver.js
+function makeReplayProgress(ui) {
+  let current = null, lastOverall = -Infinity;
+  function report(token, overall, label, detail, paint = false) {
+    if (!token || token !== current || !ui.foreground(token.key)) return;
+    if (overall < lastOverall) return;
+    lastOverall = overall;
+    return paint
+      ? ui.present(overall, label, detail)
+      : ui.stage(overall, label, detail);
+  }
+  function progress(token, a, b, label, done, total, paint = false) {
+    if (!token || token !== current || !ui.foreground(token.key)) return;
+    if (!Number.isInteger(done) || !Number.isInteger(total) ||
+        total <= 0 || done < 0 || done > total) return;
+    const ratio = done / total;
+    const overall = a + Math.floor((b - a) * ratio);
+    const detail = ui.progressOf(done, total);
+    return report(token, overall, label, detail, paint);
+  }
+  return {
+    begin(key) {
+      lastOverall = -Infinity;
+      current = { key };
+      return current;
+    },
+    report,
+    progress
+  };
+}
+
+// Runs in the same scope as makeProgress. Keep overall progress and real byte
+// counts separate. Only the foreground selection can address this meter.
+const detail=root.querySelector('#loadDetail');
+const rail=Array.from(root.querySelectorAll('#assembly li'));
+const bar=root.querySelector('#loadBar');
+const steps=['Building exterior','Fitting interior','Installing jet system','Building runway'];
+let channel=null;
+function stepInfo(text='') {
+  if (detail.textContent!==text) detail.textContent=text;
+  detail.hidden=!text;
+}
+function stage(pct,text,extra='') {
+  if (pct<Number(bar.getAttribute('aria-valuenow')) || bar.hidden) return;
+  paint.step(current,pct,text);
+  stepInfo(extra);
+  bar.setAttribute('aria-valuetext',[bar.getAttribute('aria-valuenow')+'% overall',text,extra].filter(Boolean).join(', '));
+}
+// Yield for the paint before starting the next CPU-bound step. No cosmetic
+// sleeps, and a backgrounded tab must not wait forever on a frame callback.
+function present(pct,text,extra='') {
+  stage(pct,text,extra);
+  if (document.hidden) return Promise.resolve();
+  return new Promise(resolve=>{
+    const done=()=>{
+      document.removeEventListener('visibilitychange',onTab);
+      resolve();
+    };
+    const onTab=()=>{if(document.hidden)done()};
+    document.addEventListener('visibilitychange',onTab);
+    requestAnimationFrame(()=>setTimeout(done,0));
+  });
+}
+function assembled(n) {
+  rail.forEach((el,i)=>{
+    const state=i<n?'done':i===n?'active':'pending';
+    el.dataset.state=state;
+    el.setAttribute('aria-label',el.textContent+', '+state);
+  });
+}
+function buildPart(n) {
+  assembled(n);
+  return present([75,80,84,90][n],steps[n],'Step '+(n+1)+' of 4');
+}
+function progressOf(n,total) {
+  const MB=x=>(x/1e6).toFixed(2);
+  return Math.floor(100*n/total)+'% · '+MB(n)+' / '+MB(total)+' MB';
+}
+function transfer(key,n,total,embedded) {
+  if (key!==channel) return;
+  const floor=key!=='flight';
+  const label=embedded?(floor?'Reading floor data':'Reading 3D airflow'):(floor?'Loading floor data':'Loading 3D airflow');
+  stage(16+36*n/total,label,progressOf(n,total));
+}
+function selectPack(key) {
+  channel=key;
+  replay=key?replayFor(key):null;
+  if (key) {
+    root.dataset.pack=key;
+    root.querySelector('#loadName').textContent=({lift:'Liftoff',touch:'Touchdown',flight:'OpenFOAM'})[key];
+  } else delete root.dataset.pack;
+}
+function foreground(key) {
+  return channel===key && !bar.hidden && !root.hidden;
+}
+
+// One handle per recording selection. A late asset cannot advance a new meter.
+const replayDriver=makeReplayProgress({foreground,stage,present,progressOf});
+let replay=null;
+function replayFor(key) {
+  const token=replayDriver.begin(key);
+  const report=(...args)=>replayDriver.report(token,...args);
+  const amount=(...args)=>replayDriver.progress(token,...args);
+  const floor=key!=='flight';
+  // For both floor checks the exact same number of bytes is covered.
+  // On native WebCrypto there are two completed operations to count. The
+  // incremental HTTP implementation also reports bytes within each check.
+  async function verify(bytes,expected,pass) {
+    const size=bytes.byteLength;
+    function tick(n,paint) {
+      if(floor){
+        const pc=Math.floor((pass+n/size)*50);
+        const note=pc===100?'Both checks passed':'Check '+(pass+1)+' of 2';
+        return report(56+Math.floor(pc*11/100),'Verifying floor data',pc+'% · '+note,paint);
+      }
+      return pass
+        ?amount(78,84,'Checking 3D slices',n,size,paint)
+        :amount(60,66,'Verifying 3D data',n,size,paint);
+    }
+    tick(0,false);
+    const hash=await FlightIntegrity.withProgress(bytes,n=>tick(n,true));
+    const hex=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+    if(hex!==expected)throw Error('Recording checksum mismatch');
+    await tick(size,floor);
+    return hex;
+  }
+  // Let short decoding chunks share a paint, but always present a real
+  // intermediate point and the final restored byte count on the first visit.
+  let stamp=0,shown=false;
+  async function restore(done,total) {
+    const paint=done===total||(!shown&&done>=total/2)||(stamp&&performance.now()-stamp>=24);
+    if(!stamp)stamp=performance.now();
+    await amount(67,77,'Rebuilding 3D airflow',done,total,!!paint);
+    if(paint){shown=true;stamp=performance.now();}
+  }
+  return {key,report,verify,restore};
+}
+
+  window.flightBoot = Object.freeze({
+    buildPart, assembled, present, progressOf, transfer, selectPack, foreground,
+    get replay(){return replay;},
+    begin(mode) {
+      selectPack(null);stepInfo();
+      root.dataset.phase = 'switch';
+      document.getElementById('lab').setAttribute('aria-busy', 'true');
+      current = paint.begin(labels[mode], mode === 'tunnel' ? 'Opening recorded data' : 'Setting up controls');
+      started = performance.now();
+      return current;
+    },
+    stage,
+    done(t = initial) {
+      if (t !== current || t !== paint.active()) return;
+      document.getElementById('lab').removeAttribute('aria-busy');
+      // End the meter at the first paint after the new scene was submitted.
+      // This also makes a cached Pilot transition visible without delaying input.
+      const complete = () => {
+        if (current !== t) return;
+        channel=null;stepInfo();paint.step(t, 99, 'Ready');
+        paint.finish(t);
+      };
+      if (t === initial) complete();
+      else requestAnimationFrame(() => requestAnimationFrame(complete));
+    },
+    failed(message, t = initial) {
+      if (t !== current) return;
+      document.getElementById('lab').removeAttribute('aria-busy');
+      channel=null;stepInfo();paint.fail(t, message);
+      if (t !== initial) {
+        // A failed recording can be retried from the previous usable mode.
+        setTimeout(() => { if (t === current) root.hidden = true; }, 4000);
+      }
+    }
+  });
+})();
+
+</script>
+<!--OFL_BUNDLE-->
+<script>
+var FlightIntegrity=(()=>{var w=Object.defineProperty;var V=Object.getOwnPropertyDescriptor;var O=Object.getOwnPropertyNames;var k=Object.prototype.hasOwnProperty;var R=(e,t,r)=>t in e?w(e,t,{enumerable:!0,configurable:!0,writable:!0,value:r}):e[t]=r;var M=(e,t)=>{for(var r in t)w(e,r,{get:t[r],enumerable:!0})},$=(e,t,r,o)=>{if(t&&typeof t=="object"||typeof t=="function")for(let n of O(t))!k.call(e,n)&&n!==r&&w(e,n,{get:()=>t[n],enumerable:!(o=V(t,n))||o.enumerable});return e};var j=e=>$(w({},"__esModule",{value:!0}),e);var i=(e,t,r)=>R(e,typeof t!="symbol"?t+"":t,r);var v={};M(v,{digest:()=>C,withProgress:()=>K});function W(e){return e instanceof Uint8Array||ArrayBuffer.isView(e)&&e.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in e&&e.BYTES_PER_ELEMENT===1}function L(e,t,r=""){let o=W(e),n=e?.length,f=t!==void 0;if(!o||f&&n!==t){let s=r&&`"${r}" `,c=f?` of length ${t}`:"",x=o?`length=${n}`:`type=${typeof e}`,h=s+"expected Uint8Array"+c+", got "+x;throw o?new RangeError(h):new TypeError(h)}return e}function B(e,t=!0){if(e.destroyed)throw new Error("Hash instance has been destroyed");if(t&&e.finished)throw new Error("Hash#digest() has already been called")}function F(e,t){L(e,void 0,"digestInto() output");let r=t.outputLen;if(e.length<r)throw new RangeError('"digestInto() output" expected to be of length >='+r)}function y(...e){for(let t=0;t<e.length;t++)e[t].fill(0)}function A(e){return new DataView(e.buffer,e.byteOffset,e.byteLength)}function d(e,t){return e<<32-t|e>>>t}function D(e,t={}){let r=(n,f)=>e(f).update(n).digest(),o=e(void 0);return r.outputLen=o.outputLen,r.blockLen=o.blockLen,r.canXOF=o.canXOF,r.create=n=>e(n),Object.assign(r,t),Object.freeze(r)}var I=e=>({oid:Uint8Array.from([6,9,96,134,72,1,101,3,4,2,e])});function _(e,t,r){return e&t^~e&r}function G(e,t,r){return e&t^e&r^t&r}var m=class{constructor(t,r,o,n){i(this,"blockLen");i(this,"outputLen");i(this,"canXOF",!1);i(this,"padOffset");i(this,"isLE");i(this,"buffer");i(this,"view");i(this,"finished",!1);i(this,"length",0);i(this,"pos",0);i(this,"destroyed",!1);this.blockLen=t,this.outputLen=r,this.padOffset=o,this.isLE=n,this.buffer=new Uint8Array(t),this.view=A(this.buffer)}update(t){B(this),L(t);let{view:r,buffer:o,blockLen:n}=this,f=t.length;for(let s=0;s<f;){let c=Math.min(n-this.pos,f-s);if(c===n){let x=A(t);for(;n<=f-s;s+=n)this.process(x,s);continue}o.set(t.subarray(s,s+c),this.pos),this.pos+=c,s+=c,this.pos===n&&(this.process(r,0),this.pos=0)}return this.length+=t.length,this.roundClean(),this}digestInto(t){B(this),F(t,this),this.finished=!0;let{buffer:r,view:o,blockLen:n,isLE:f}=this,{pos:s}=this;r[s++]=128,y(this.buffer.subarray(s)),this.padOffset>n-s&&(this.process(o,0),s=0);for(let a=s;a<n;a++)r[a]=0;o.setBigUint64(n-8,BigInt(this.length*8),f),this.process(o,0);let c=A(t),x=this.outputLen;if(x%4)throw new Error("_sha2: outputLen must be aligned to 32bit");let h=x/4,u=this.get();if(h>u.length)throw new Error("_sha2: outputLen bigger than state");for(let a=0;a<h;a++)c.setUint32(4*a,u[a],f)}digest(){let{buffer:t,outputLen:r}=this;this.digestInto(t);let o=t.slice(0,r);return this.destroy(),o}_cloneInto(t){t||(t=new this.constructor),t.set(...this.get());let{blockLen:r,buffer:o,length:n,finished:f,destroyed:s,pos:c}=this;return t.destroyed=s,t.finished=f,t.length=n,t.pos=c,n%r&&t.buffer.set(o),t}clone(){return this._cloneInto()}},b=Uint32Array.from([1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225]);var N=Uint32Array.from([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]),l=new Uint32Array(64),U=class extends m{constructor(t){super(64,t,8,!1)}get(){let{A:t,B:r,C:o,D:n,E:f,F:s,G:c,H:x}=this;return[t,r,o,n,f,s,c,x]}set(t,r,o,n,f,s,c,x){this.A=t|0,this.B=r|0,this.C=o|0,this.D=n|0,this.E=f|0,this.F=s|0,this.G=c|0,this.H=x|0}process(t,r){for(let a=0;a<16;a++,r+=4)l[a]=t.getUint32(r,!1);for(let a=16;a<64;a++){let g=l[a-15],p=l[a-2],T=d(g,7)^d(g,18)^g>>>3,H=d(p,17)^d(p,19)^p>>>10;l[a]=H+l[a-7]+T+l[a-16]|0}let{A:o,B:n,C:f,D:s,E:c,F:x,G:h,H:u}=this;for(let a=0;a<64;a++){let g=d(c,6)^d(c,11)^d(c,25),p=u+g+_(c,x,h)+N[a]+l[a]|0,H=(d(o,2)^d(o,13)^d(o,22))+G(o,n,f)|0;u=h,h=x,x=c,c=s+p|0,s=f,f=n,n=o,o=p+H|0}o=o+this.A|0,n=n+this.B|0,f=f+this.C|0,s=s+this.D|0,c=c+this.E|0,x=x+this.F|0,h=h+this.G|0,u=u+this.H|0,this.set(o,n,f,s,c,x,h,u)}roundClean(){y(l)}destroy(){this.destroyed=!0,this.set(0,0,0,0,0,0,0,0),y(this.buffer)}},S=class extends U{constructor(){super(32);i(this,"A",b[0]|0);i(this,"B",b[1]|0);i(this,"C",b[2]|0);i(this,"D",b[3]|0);i(this,"E",b[4]|0);i(this,"F",b[5]|0);i(this,"G",b[6]|0);i(this,"H",b[7]|0)}};var E=D(()=>new S,I(1));async function C(e){if(globalThis.crypto?.subtle)return globalThis.crypto.subtle.digest("SHA-256",e);let t=e instanceof Uint8Array?e:new Uint8Array(e);return E(t).buffer}async function K(e,t){if(!t||globalThis.crypto?.subtle)return C(e);let r=e instanceof Uint8Array?e:new Uint8Array(e),o=E.create(),n=performance.now(),f=256*1024;for(let s=0;s<r.length;s+=f){let c=Math.min(r.length,s+f);o.update(r.subarray(s,c)),c<r.length&&performance.now()-n>=20&&(await t(c,r.length),n=performance.now())}return o.digest().buffer}return j(v);})();
+
+let bootstrapStarted = false;
+
+function canonicalName(name) {
+  if (typeof name !== 'string' || !name) return false;
+  return name.split('/').every(s =>
+    /^[a-zA-Z0-9_.-]+$/.test(s) && s !== '.' && s !== '..');
+}
+
+function urlAssetName(url) {
+  if (typeof url !== 'string' || /\s/.test(url) || url.includes('%')) {
+    throw new Error('Noncanonical asset URL');
+  }
+  let u;
+  try { u = new URL(url); } catch { throw new Error('Invalid asset URL'); }
+  if (u.origin !== 'https://local.invalid' || u.protocol !== 'https:' ||
+      u.hostname !== 'local.invalid' || u.port || u.username || u.password ||
+      u.search || u.hash || url !== u.origin + u.pathname) {
+    throw new Error('Disallowed asset URL');
+  }
+  const name = u.pathname.slice(1);
+  if (!canonicalName(name)) throw new Error('Noncanonical asset path');
+  return name;
+}
+
+function base64Bytes(text) {
+  if (typeof text !== 'string' || text.length % 4) throw new Error('Invalid base64');
+  const pad = text.endsWith('==') ? 2 : text.endsWith('=') ? 1 : 0;
+  const out = new Uint8Array(text.length / 4 * 3 - pad);
+  let offset = 0;
+  for (let i = 0; i < text.length; i += 32768) {
+    const bin = atob(text.slice(i, i + 32768));
+    for (let j = 0; j < bin.length; j++) out[offset++] = bin.charCodeAt(j);
+  }
+  return out;
+}
+
+function makePacks(folder, sizes, inline, progress) {
+  const okKey = k => typeof k === 'string' && /^[a-z0-9-]{1,30}$/.test(k) &&
+    !Object.prototype.hasOwnProperty.call(Object.prototype, k);
+  if (typeof folder !== 'string' || !/^ofl-[0-9a-f]{16}$/.test(folder))
+    throw new Error('bad folder');
+  if (!sizes || typeof sizes !== 'object' || Array.isArray(sizes)) throw new Error('bad sizes');
+  const table = new Map();
+  for (const k of Object.keys(sizes)) {
+    const n = sizes[k];
+    if (!okKey(k) || !Number.isInteger(n) || n <= 0 || n > 67108864)
+      throw new Error('bad size: ' + k);
+    table.set(k, n);
+  }
+  if (!table.size) throw new Error('empty sizes');
+  if (inline !== undefined && typeof inline !== 'boolean') throw new Error('bad inline');
+  if (progress !== undefined && typeof progress !== 'function') throw new Error('bad progress');
+  const report = (k, r, t) => { if (progress) progress(k, r, t); };
+  const cache = new Map();
+
+  async function load(key, entry) {
+    const total = table.get(key);
+    if (inline) {
+      const el = typeof document !== 'undefined' && document.getElementById('pack-' + key);
+      if (!el || typeof el.textContent !== 'string') throw new Error('missing inline pack');
+      const raw = base64Bytes(el.textContent);
+      const out = raw instanceof Uint8Array ? raw : new Uint8Array(raw);
+      if (out.byteLength !== total) throw new Error('bad inline length');
+      report(key, total, total);
+      return out;
+    }
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    entry.controller = ctrl;
+    let timer = null, reader = null;
+    const touch = () => {
+      if (timer !== null) clearTimeout(timer);
+      if (ctrl) timer = setTimeout(() => {
+        ctrl.abort();
+        if (reader) Promise.resolve(reader.cancel()).catch(() => {});
+      }, 30000);
+    };
+    touch();
+    try {
+      const opts = { mode: 'same-origin', redirect: 'error' };
+      if (ctrl) opts.signal = ctrl.signal;
+      const res = await fetch('./' + folder + '/' + key + '.bin', opts);
+      if (!res || !res.ok) throw new Error('HTTP failure');
+      const out = new Uint8Array(total);
+      let got = 0;
+      if (res.body && typeof res.body.getReader === 'function') {
+        reader = res.body.getReader();
+        for (;;) {
+          const r = await reader.read();
+          if (r.done) break;
+          const chunk = r.value, n = chunk.byteLength;
+          if (!n) continue;
+          got += n;
+          if (got > total) {
+            if (reader.cancel) await reader.cancel().catch(() => {});
+            throw new Error('overflow');
+          }
+          out.set(chunk, got - n);
+          report(key, got, total);
+          touch();
+        }
+      } else {
+        const buf = new Uint8Array(await res.arrayBuffer());
+        got = buf.byteLength;
+        if (got > total) throw new Error('overflow');
+        out.set(buf);
+        if (got) report(key, got, total);
+      }
+      if (got !== total) throw new Error('bad length');
+      return out;
+    } finally {
+      if (timer !== null) clearTimeout(timer);
+    }
+  }
+
+  function check(key) {
+    if (!okKey(key) || !table.has(key)) throw new Error('bad key');
+  }
+  return {
+    get(key) {
+      try { check(key); } catch (e) { return Promise.reject(e); }
+      let entry = cache.get(key);
+      if (!entry) {
+        entry = { controller: null, promise: null };
+        cache.set(key, entry);
+        entry.promise = load(key, entry).catch(e => {
+          if (cache.get(key) === entry) cache.delete(key);
+          throw e;
+        });
+      }
+      return entry.promise;
+    },
+    drop(key) {
+      check(key);
+      const entry = cache.get(key);
+      if (entry) {
+        cache.delete(key);
+        if (entry.controller) entry.controller.abort();
+      }
+    }
+  };
+}
+
+/* Delivery is the only difference between the hosted and portable builds.
+   Keep the original uncompressed file hash at the import boundary. */
+async function launch(container, entry) {
+  if (bootstrapStarted || !container || !canonicalName(entry)) throw Error('Invalid bootstrap');
+  bootstrapStarted = true;
+  const {folder, sizes, assets} = JSON.parse(container.textContent);
+  container.remove();
+  const inline = !!document.getElementById('pack-boot');
+  const total = sizes.boot + sizes.car;
+  const progress = {boot:0,car:0};
+  const records = Object.entries(assets);
+  for (const [name,r] of records) {
+    if (!canonicalName(name) || !r || !Object.hasOwn(sizes,r.pack) ||
+        typeof r.mime !== 'string' || typeof r.module !== 'boolean' ||
+        (r.module && r.pack !== 'boot') || !Number.isSafeInteger(r.bytes) ||
+        r.bytes < 1 || r.bytes > 50331648 || !Number.isSafeInteger(r.start) ||
+        !Number.isSafeInteger(r.length) || r.start<0 || r.length<1 ||
+        r.start+r.length>sizes[r.pack] || !/^[a-f0-9]{64}$/.test(r.sha256))
+      throw Error('Invalid asset record for '+name);
+  }
+  if (!assets[entry]?.module) throw Error('Module entry missing');
+  let initial=true;
+  const meter = (key,n,size) => {
+    if (initial && Object.hasOwn(progress,key)) {
+      progress[key]=n;
+      const done=progress.car+progress.boot;
+      flightBoot.stage(4+51*done/total,inline?'Reading car and controls':'Loading car and controls',
+        flightBoot.progressOf(done,total));
+    } else if (!initial) {
+      flightBoot.transfer(key,n,size,inline);
+    }
+  };
+  const packs = makePacks(folder,sizes,inline,meter);
+  const pending = new Map();
+  async function unpack(name,r) {
+    try {
+      const view=flightBoot.replay;
+      const data=await packs.get(r.pack);
+      const active=view?.key===r.pack;
+      const floor=active&&(r.pack==='lift'||r.pack==='touch')&&name.endsWith('.bin');
+      const sections=active&&name.endsWith('/sections.bin');
+      if(floor){
+        await view.report(53,'Unpacking floor data',inline?'From this file':'From the recording',true);
+      }else if(sections){
+        await view.report(59,'Opening 3D airflow','2 of 4 · Unpacking slices',true);
+      }else if(active&&name.endsWith('/liftV3FullFlight.bin')){
+        view.report(53,'Opening 3D airflow','1 of 4 · Checking flight path');
+      }
+      const gz=data.subarray(r.start,r.start+r.length);
+      const stream=new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const raw=new Uint8Array(await new Response(stream).arrayBuffer());
+      if (raw.byteLength!==r.bytes) throw Error('Asset size mismatch');
+      if(floor||sections){
+        await view.verify(raw,r.sha256,0);
+        return raw;
+      }
+      const digest=new Uint8Array(await FlightIntegrity.digest(raw));
+      const hex=Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');
+      if (hex!==r.sha256) throw Error('Asset checksum mismatch');
+      return raw;
+    } catch (err) {
+      packs.drop(r.pack);
+      throw new Error('Cannot decode '+name+': '+err.message);
+    }
+  }
+  function read(name) {
+    if (!Object.hasOwn(assets,name)) throw Error('Asset not in bundle');
+    const r=assets[name];
+    if (!pending.has(name)) {
+      const request=unpack(name,r);
+      pending.set(name,request);
+      request.catch(()=>pending.delete(name));
+    }
+    return pending.get(name);
+  }
+  globalThis.readEmbedded=async url=>{
+    const name=urlAssetName(url),raw=await read(name);
+    const r=assets[name];
+    // Keep tiny metadata. Never retain an extra full decoded floor tape.
+    if (r.bytes>65536) pending.delete(name);
+    if (r.pack==='car') packs.drop('car');
+    return new Response(raw,{status:200,headers:{'Content-Type':r.mime}});
+  };
+  const car=records.find(([,r])=>r.pack==='car')[0];
+  const imports=Object.create(null);
+  const mods=records.filter(([,r])=>r.module);
+  flightBoot.stage(4,inline?'Reading car and controls':'Loading car and controls');
+  async function prepare() {
+    await packs.get('boot');
+    for (let i=0;i<mods.length;i+=10) {
+      await Promise.all(mods.slice(i,i+10).map(async ([name,r])=>{
+        const raw=await unpack(name,r);
+        imports['@local/'+name]=URL.createObjectURL(new Blob([raw],{type:r.mime}));
+      }));
+    }
+  }
+  await Promise.all([prepare(),read(car)]);
+  flightBoot.stage(62,'Checking modules');
+  initial=false;
+  const mapScript=document.createElement('script');
+  mapScript.type='importmap';
+  mapScript.textContent=JSON.stringify({imports});
+  document.head.appendChild(mapScript);
+  flightBoot.stage(71,'Opening the scene');
+  await import('@local/'+entry);
+  // A visitor who starts driving can open the flight view immediately later.
+  // Do not decode it on the animation thread or request either optional floor.
+  // A failed warm-up never blocks play. A subsequent tab click can retry.
+  const link=navigator.connection;
+  if(!inline && !link?.saveData && !['slow-2g','2g','3g'].includes(link?.effectiveType)){
+    const warm=()=>{packs.get('flight').catch(()=>{})};
+    document.getElementById('play').addEventListener('click',warm,{once:true});
+    const tab=document.querySelector('[data-mode="tunnel"]');
+    for(const ev of ['pointerenter','pointerdown','focus'])tab.addEventListener(ev,warm,{once:true,passive:true});
+  }
+}
+
+function selfTest() {
+  const okNames = ['a', 'a/b.mjs', 'A_1./x-2', '.../ok'];
+  const badNames = ['', '/a', 'a/', 'a//b', '.', '..', 'a/./b', 'a/../b',
+    'a b', 'a\\b', '%61', 'a?b', 'a#b'];
+  for (const n of okNames) if (!canonicalName(n)) throw new Error('Rejected valid name: ' + n);
+  for (const n of badNames) if (canonicalName(n)) throw new Error('Accepted bad name: ' + n);
+  if (urlAssetName('https://local.invalid/web/objects/test.bin') !== 'web/objects/test.bin') {
+    throw new Error('Valid URL failed');
+  }
+  const badUrls = [
+    'http://local.invalid/a', 'https://other.invalid/a', 'https://local.invalid:443/a',
+    'https://local.invalid:444/a', 'https://user@local.invalid/a',
+    'https://local.invalid/a?q=1', 'https://local.invalid/a#x',
+    'https://local.invalid/%61', 'https://local.invalid/a b',
+    ' https://local.invalid/a', 'https://local.invalid/a/', 'https://local.invalid//a',
+    'https://local.invalid/a/./b', 'https://local.invalid/a/../b',
+    'HTTPS://LOCAL.INVALID/a', 'https://local.invalid', ''
+  ];
+  for (const u of badUrls) {
+    let rejected = false;
+    try { urlAssetName(u); } catch { rejected = true; }
+    if (!rejected) throw new Error('Accepted bad URL: ' + u);
+  }
+  return true;
+}
+
+launch(document.getElementById('bundle'), 'web/v3/crossing/main.mjs').catch(e=>{flightBoot.failed('Unable to open the files. Reload or reopen this edition in a WebGL 2 browser.');console.error(e)})
+</script>
+</body>
+</html>

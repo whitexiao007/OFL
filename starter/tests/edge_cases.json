@@ -1,0 +1,60 @@
+{
+  "cases": [
+    {
+      "name": "inverted",
+      "up_N": [
+        20,
+        -20,
+        20
+      ],
+      "v0": 0,
+      "v1": 0,
+      "available_Ns": 0,
+      "required_Ns": 20,
+      "residual_Ns": -20,
+      "fraction": 0
+    },
+    {
+      "name": "climb",
+      "up_N": [
+        20,
+        40,
+        20
+      ],
+      "v0": 0,
+      "v1": 5,
+      "available_Ns": 30,
+      "required_Ns": 30,
+      "residual_Ns": 0,
+      "fraction": 1
+    },
+    {
+      "name": "freefall",
+      "up_N": [
+        0,
+        0,
+        0
+      ],
+      "v0": 5,
+      "v1": -5,
+      "available_Ns": 0,
+      "required_Ns": 0,
+      "residual_Ns": 0,
+      "fraction": null
+    },
+    {
+      "name": "braking",
+      "up_N": [
+        10,
+        10,
+        10
+      ],
+      "v0": 5,
+      "v1": 0,
+      "available_Ns": 10,
+      "required_Ns": 10,
+      "residual_Ns": 0,
+      "fraction": 1
+    }
+  ]
+}

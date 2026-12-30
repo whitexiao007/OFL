@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit Virtual Flight"
+  short_description: "Check simulated loads against a virtual flight path"
+  default_prompt: "Use $audit-virtual-flight to reproduce the two flight checks and explain which motions were prescribed."

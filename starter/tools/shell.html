@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'self' about:; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Could the car roll? · An open flight study</title>
+<style>
+* {box-sizing:border-box}
+html,body {margin:0;height:100%;background:#07101f;color:#f2f6fa;font:14px/1.3 system-ui,sans-serif}
+body {display:grid;grid-template-rows:auto 1fr auto;height:100vh;height:100dvh}
+header,nav,footer,.identity {display:flex;align-items:center}
+header,footer {background:#091325;padding:10px max(16px,env(safe-area-inset-left));justify-content:space-between}
+header {border-bottom:1px solid #24334a;gap:16px}
+.identity {gap:10px;letter-spacing:.01em;font-size:16px}
+.identity svg {color:#ecb963;width:40px;height:27px}
+nav {gap:5px}
+button {font:inherit;cursor:pointer;font-weight:550;color:#d0daea;background:transparent;border-radius:7px;padding:11px 18px;border:1px solid transparent;white-space:nowrap}
+button[aria-pressed=true] {color:#ffe5b7;background:#372f2b;border-color:#866940}
+button:hover,button:focus-visible {outline:2px solid #d6b475;outline-offset:-2px}
+b {font-variant-numeric:tabular-nums;margin-right:8px;color:#c6a772}
+iframe {width:100%;height:100%;min-height:0;border:0;display:block}
+footer {border-top:1px solid #273448;font-size:12px;color:#b9c7da;gap:12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+footer span {color:#f1cc90;flex:none;font-weight:600}
+@media(max-width:750px) {
+  header {display:grid;grid-template-columns:100%;padding:8px;gap:6px}
+  .identity {font-size:13px;gap:6px;padding-left:4px}
+  .identity svg {width:28px;height:15px}
+  nav {display:grid;grid-template-columns:.93fr 1.08fr .99fr;gap:3px}
+  button {font-size:12px;padding:11px 0}
+  b {margin-right:4px;font-size:10px}
+  footer {padding:7px 12px max(7px,env(safe-area-inset-bottom));font-size:11px}
+  footer span {display:none}
+}
+@media(max-height:450px) {
+  .identity,footer{display:none}
+  body{grid-template-rows:auto 1fr}
+  header {display:block;padding:4px}
+  nav {justify-content:center}
+  button {font-size:12px;padding:7px 12px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="identity"><svg viewBox="0 0 47 31" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 20h5L16 9l13-5 8 7 8 1M6 24h35M13 28h12M29 10l5 10"/></svg><strong>Virtual flight</strong> <span> / Mini lab</span></div>
+<nav aria-label="Experiments">
+<button id="form" aria-pressed="true"><b>01</b>Car</button>
+<button id="floor" aria-pressed="false"><b>02</b>Jet &amp; floor</button>
+<button id="audit" aria-pressed="false"><b>03</b>Roll audit</button>
+</nav>
+</header>
+<iframe title="Illustrative concept car" sandbox="allow-scripts"></iframe>
+<footer><div role="status"></div><span>Independent numerical study</span></footer>
+<noscript>Open in a browser with JavaScript enabled. Each experiment is embedded in this file.</noscript>
+<script type="application/json" id="studies">__STUDIES__</script>
+<script>
+const entries = JSON.parse(document.getElementById('studies').textContent);
+const buttons = [...document.querySelectorAll('nav button')];
+const frame = document.querySelector('iframe');
+function openStudy(id) {
+  if (!buttons.some(b => b.id === id)) id = 'form';
+  const entry = entries[id];
+  for (const b of buttons) b.setAttribute('aria-pressed', String(b.id === id));
+  document.querySelector('[role=status]').textContent = entry.caption;
+  frame.title = entry.title;
+  frame.srcdoc = entry.html;
+}
+for (const b of buttons) b.addEventListener('click', () => {
+  if (location.hash === '#'+b.id) openStudy(b.id);
+  else location.hash = b.id;
+});
+window.addEventListener('hashchange', () => openStudy(location.hash.slice(1)));
+openStudy(location.hash.slice(1));
+</script>
+</body>
+</html>

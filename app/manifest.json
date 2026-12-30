@@ -1,0 +1,500 @@
+{
+  "exports/lift/site/assets/coachwork.bin": {
+    "file": "exports/lift/site/assets/coachwork.bin",
+    "pack": "flight",
+    "mime": "application/octet-stream",
+    "module": false
+  },
+  "exports/lift/site/assets/frontWheel.bin": {
+    "file": "exports/lift/site/assets/frontWheel.bin",
+    "pack": "flight",
+    "mime": "application/octet-stream",
+    "module": false
+  },
+  "exports/lift/site/assets/lightTrim.bin": {
+    "file": "exports/lift/site/assets/lightTrim.bin",
+    "pack": "flight",
+    "mime": "application/octet-stream",
+    "module": false
+  },
+  "exports/lift/site/assets/shell.json": {
+    "file": "exports/lift/site/assets/shell.json",
+    "pack": "flight",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/lift/cutaway.mjs": {
+    "file": "web/lift/cutaway.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/node_modules/three/build/three.core.js": {
+    "file": "vendor/three/build/three.core.js",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/node_modules/three/build/three.module.js": {
+    "file": "vendor/three/build/three.module.js",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/node_modules/three/examples/jsm/controls/OrbitControls.js": {
+    "file": "vendor/three/examples/jsm/controls/OrbitControls.js",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/node_modules/three/examples/jsm/environments/RoomEnvironment.js": {
+    "file": "vendor/three/examples/jsm/environments/RoomEnvironment.js",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js": {
+    "file": "vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/node_modules/three/examples/jsm/lines/LineMaterial.js": {
+    "file": "vendor/three/examples/jsm/lines/LineMaterial.js",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/node_modules/three/examples/jsm/lines/LineSegments2.js": {
+    "file": "vendor/three/examples/jsm/lines/LineSegments2.js",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/node_modules/three/examples/jsm/lines/LineSegmentsGeometry.js": {
+    "file": "vendor/three/examples/jsm/lines/LineSegmentsGeometry.js",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/node_modules/three/examples/jsm/loaders/GLTFLoader.js": {
+    "file": "vendor/three/examples/jsm/loaders/GLTFLoader.js",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js": {
+    "file": "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/air.mjs": {
+    "file": "web/v3/air.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/air_ledger.mjs": {
+    "file": "web/v3/air_ledger.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/air_used.mjs": {
+    "file": "web/v3/air_used.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/allocate.mjs": {
+    "file": "web/v3/allocate.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/body.mjs": {
+    "file": "web/v3/body.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/branch.mjs": {
+    "file": "web/v3/branch.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/bucket.mjs": {
+    "file": "web/v3/bucket.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/compact.mjs": {
+    "file": "web/v3/compact.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/cores.mjs": {
+    "file": "web/v3/cores.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/arrival-gate.mjs": {
+    "file": "web/v3/crossing/arrival-gate.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/car/TrackD.glb": {
+    "file": "web/v3/crossing/car/TrackD.glb",
+    "pack": "car",
+    "mime": "model/gltf-binary",
+    "module": false
+  },
+  "web/v3/crossing/car/car.mjs": {
+    "file": "web/v3/crossing/car/car.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/car/clearance.mjs": {
+    "file": "web/v3/crossing/car/clearance.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/car/internals.mjs": {
+    "file": "web/v3/crossing/car/internals.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/car/reservoir-data.mjs": {
+    "file": "web/v3/crossing/car/reservoir-data.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/dashboard.mjs": {
+    "file": "web/v3/crossing/dashboard.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/inspection-view.mjs": {
+    "file": "web/v3/crossing/inspection-view.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/main.mjs": {
+    "file": "web/v3/crossing/main.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/presentation.mjs": {
+    "file": "web/v3/crossing/presentation.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/runway.mjs": {
+    "file": "web/v3/crossing/runway.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/scene.mjs": {
+    "file": "web/v3/crossing/scene.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/v53_mist_profile.mjs": {
+    "file": "web/v3/crossing/v53_mist_profile.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/crossing/v53_veil.mjs": {
+    "file": "web/v3/crossing/v53_veil.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/data/liftV3Coast050.bin": {
+    "file": "web/v3/data/liftV3Coast050.bin",
+    "pack": "touch",
+    "mime": "application/octet-stream",
+    "module": false
+  },
+  "web/v3/data/liftV3Coast050.json": {
+    "file": "web/v3/data/liftV3Coast050.json",
+    "pack": "touch",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/data/liftV3FullFlight.bin": {
+    "file": "web/v3/data/liftV3FullFlight.bin",
+    "pack": "flight",
+    "mime": "application/octet-stream",
+    "module": false
+  },
+  "web/v3/data/liftV3FullFlight.json": {
+    "file": "web/v3/data/liftV3FullFlight.json",
+    "pack": "flight",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/data/liftV3Launch050.bin": {
+    "file": "web/v3/data/liftV3Launch050.bin",
+    "pack": "lift",
+    "mime": "application/octet-stream",
+    "module": false
+  },
+  "web/v3/data/liftV3Launch050.json": {
+    "file": "web/v3/data/liftV3Launch050.json",
+    "pack": "lift",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/data/outline.bin": {
+    "file": "web/v3/data/outline.bin",
+    "pack": "outline",
+    "mime": "application/octet-stream",
+    "module": false
+  },
+  "web/v3/data/sections.bin": {
+    "file": "web/v3/data/sections.bin",
+    "pack": "flight",
+    "mime": "application/octet-stream",
+    "module": false
+  },
+  "web/v3/data/sections.json": {
+    "file": "web/v3/data/sections.json",
+    "pack": "flight",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/data/stream-speed.bin": {
+    "file": "web/v3/data/stream-speed.bin",
+    "pack": "flight",
+    "mime": "application/octet-stream",
+    "module": false
+  },
+  "web/v3/data/stream-speed.json": {
+    "file": "web/v3/data/stream-speed.json",
+    "pack": "flight",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/data/tapes.json": {
+    "file": "web/v3/data/tapes.json",
+    "pack": "boot",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/deltapack.mjs": {
+    "file": "web/v3/deltapack.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/director.mjs": {
+    "file": "web/v3/director.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/field.mjs": {
+    "file": "web/v3/field.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/flight.mjs": {
+    "file": "web/v3/flight.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/flight_supply.mjs": {
+    "file": "web/v3/flight_supply.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/floorpack.mjs": {
+    "file": "web/v3/floorpack.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/forces.mjs": {
+    "file": "web/v3/forces.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/forecast-kernel.json": {
+    "file": "web/v3/forecast-kernel.json",
+    "pack": "boot",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/guide-code.json": {
+    "file": "web/v3/guide-code.json",
+    "pack": "boot",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/guide_bridge.mjs": {
+    "file": "web/v3/guide_bridge.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/guide_display.mjs": {
+    "file": "web/v3/guide_display.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/hardware.mjs": {
+    "file": "web/v3/hardware.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/launch_supply.mjs": {
+    "file": "web/v3/launch_supply.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/loads.json": {
+    "file": "web/v3/loads.json",
+    "pack": "boot",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/main.mjs": {
+    "file": "web/v3/main.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/map.mjs": {
+    "file": "web/v3/map.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/mist.mjs": {
+    "file": "web/v3/mist.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/motion.mjs": {
+    "file": "web/v3/motion.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/packet.mjs": {
+    "file": "web/v3/packet.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/palette.json": {
+    "file": "web/v3/palette.json",
+    "pack": "boot",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/path.json": {
+    "file": "web/v3/path.json",
+    "pack": "boot",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/plan.mjs": {
+    "file": "web/v3/plan.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/plant.mjs": {
+    "file": "web/v3/plant.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/ports.json": {
+    "file": "web/v3/ports.json",
+    "pack": "boot",
+    "mime": "application/json",
+    "module": false
+  },
+  "web/v3/replay.mjs": {
+    "file": "web/v3/replay.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/resolution.mjs": {
+    "file": "web/v3/resolution.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/runway.mjs": {
+    "file": "web/v3/runway.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/scene.mjs": {
+    "file": "web/v3/scene.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/section.mjs": {
+    "file": "web/v3/section.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/shell.mjs": {
+    "file": "web/v3/shell.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/submit.mjs": {
+    "file": "web/v3/submit.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/tape.mjs": {
+    "file": "web/v3/tape.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  },
+  "web/v3/ticker.mjs": {
+    "file": "web/v3/ticker.mjs",
+    "pack": "boot",
+    "mime": "text/javascript",
+    "module": true
+  }
+}

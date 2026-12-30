@@ -1,0 +1,74 @@
+{
+  "ports": [
+    {
+      "id": "liftFL",
+      "index": 0,
+      "side": "left",
+      "group": "bottom",
+      "label": "Front left"
+    },
+    {
+      "id": "liftFR",
+      "index": 1,
+      "side": "right",
+      "group": "bottom",
+      "label": "Front right"
+    },
+    {
+      "id": "liftRL",
+      "index": 2,
+      "side": "left",
+      "group": "bottom",
+      "label": "Rear left"
+    },
+    {
+      "id": "liftRR",
+      "index": 3,
+      "side": "right",
+      "group": "bottom",
+      "label": "Rear right"
+    },
+    {
+      "id": "sideL",
+      "index": 4,
+      "side": "left",
+      "group": "flank",
+      "label": "Side left"
+    },
+    {
+      "id": "sideR",
+      "index": 5,
+      "side": "right",
+      "group": "flank",
+      "label": "Side right"
+    },
+    {
+      "id": "rearLO",
+      "index": 6,
+      "side": "left",
+      "group": "aft",
+      "label": "Outer left"
+    },
+    {
+      "id": "rearLI",
+      "index": 7,
+      "side": "left",
+      "group": "aft",
+      "label": "Inner left"
+    },
+    {
+      "id": "rearRI",
+      "index": 8,
+      "side": "right",
+      "group": "aft",
+      "label": "Inner right"
+    },
+    {
+      "id": "rearRO",
+      "index": 9,
+      "side": "right",
+      "group": "aft",
+      "label": "Outer right"
+    }
+  ]
+}

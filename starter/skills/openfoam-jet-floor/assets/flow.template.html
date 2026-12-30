@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jet against a floor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061226;color:#dceaff;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+main{max-width:1020px;margin:auto;padding:clamp(10px,3vw,26px)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+h1{color:#fff;font-size:clamp(23px,4vw,38px);line-height:1.08;margin:0;letter-spacing:-.02em}
+.badge{color:#ffc15a;border:1px solid #9a6c27;background:#1b2435;padding:4px 9px;border-radius:99px;font-size:12px}
+.sub{color:#9fb3ce;margin:5px 0 0}.panel{background:#0b1c34;border:1px solid #203857;border-radius:12px;padding:10px;margin-top:10px;box-shadow:0 12px 35px #02091488}
+canvas{display:block;width:100%;touch-action:none}.panel{container-type:inline-size}#field{height:calc(25cqw + 40px);min-height:98px}#chart{height:154px;cursor:crosshair}#field{cursor:crosshair}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px}button{background:#16304f;color:#eaf3ff;border:1px solid #3c6087;border-radius:7px;padding:7px 13px;font:inherit;cursor:pointer}
+button:hover{border-color:#ffc15a}label{display:inline-flex;align-items:center;gap:7px;color:#c7d7eb}input[type=range]{flex:1;min-width:90px;accent-color:#ffb845}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:5px 18px;margin-top:9px;font-variant-numeric:tabular-nums}
+.readout b{color:#fff;font-weight:600}.key{color:#9fb3ce}.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#bed0e8}
+.ramp{height:9px;flex:1;min-width:100px;max-width:230px;border-radius:9px;background:linear-gradient(90deg,#102c88,#00b7ff,#16d79a,#ffe13b,#f2382c)}
+.note{font-size:12px;color:#9fb3ce;margin:9px 0 0}.val{color:#ffd08a}#probe{min-height:39px}
+@media(max-width:380px){.panel{padding:7px}#chart{height:142px}.readout{grid-template-columns:1fr 1fr;font-size:12px}button{padding:6px 10px}}
+</style>
+</head>
+<body><main>
+<div class="head"><div><h1>Jet against a floor</h1><p class="sub">2D slot jet · 80 × 20 mm · SI coordinates</p></div><div class="badge" id="source">Source</div></div>
+<div class="panel">
+<div class="legend"><span>Speed |U|</span><div class="ramp"></div><span id="scale">0 to 0 m/s</span></div>
+<canvas id="field" aria-label="Velocity magnitude field with optional direction arrows"></canvas>
+<div class="bar"><button id="play" type="button">Play</button><input id="seek" type="range" min="0" value="0" aria-label="Time frame"><output id="timeLabel" for="seek"></output><label><input id="arrows" type="checkbox"> Arrows</label></div>
+</div>
+<div class="panel">
+<canvas id="chart" aria-label="Floor gauge pressure strip chart"></canvas>
+<div class="bar"><span class="key">Downward force now</span><b class="val" id="force"></b>
+<span class="key">Mean over 0.24–0.36 s</span><b id="windowForce"></b></div>
+<p class="note">The force acts on a 10 mm span of floor. It cannot be counted as lift on a car. Playback shows one sample every 0.03 s of simulation time.</p>
+</div>
+<div class="panel" id="probe" aria-live="polite">Click or tap the field to probe a cell.</div>
+<section class="panel" aria-label="Numerical sensitivity">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<b>Change from the reference grid</b><span id="screen" class="badge"></span></div>
+<div class="readout"><span class="key">Finer grid<br><b id="gridTest"></b></span>
+<span class="key">Half time step<br><b id="timeTest"></b></span></div>
+<p class="note">Each change compares the late mean force and peak pressure. The 5% limit tests numerical sensitivity. No lab measurement is involved.</p>
+</section>
+</main>
+<script type="application/json" id="readings">__FIELD__</script>
+<script>
+const data=JSON.parse(document.getElementById('readings').textContent),frames=data.frames;
+const nx=data.nx,ny=data.ny,dx=data.dx_m,n=nx*ny;
+const field=document.getElementById('field'),chart=document.getElementById('chart');
+const fc=field.getContext('2d'),cc=chart.getContext('2d');
+let frame=frames.length-1,playing=false,timer=null,probe=null;
+let pmin=Infinity,pmax=-Infinity,smax=0,pabs=0;
+for(const f of frames){for(const uv of f.uv){const s=Math.hypot(uv[0],uv[1]);if(s>smax)smax=s}for(const p of f.floor_Pa){if(p<pmin)pmin=p;if(p>pmax)pmax=p;const a=Math.abs(p);if(a>pabs)pabs=a}}
+pabs=Math.max(pabs,1e-12);
+const stops=[[16,44,136],[0,183,255],[22,215,154],[255,225,59],[242,56,44]];
+function color(t){t=Math.max(0,Math.min(1,t));const q=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(q)),u=q-i,a=stops[i],b=stops[i+1];return`rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*u)).join(',')})`}
+function box(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}c.getContext('2d').setTransform(d,0,0,d,0,0);return{w:r.width,h:r.height}}
+const geom=(w,h)=>({l:52,r:w-20,t:22,b:h-36});
+function axes(c,g,w,h,xlabels){c.strokeStyle='#496685';c.lineWidth=1;c.strokeRect(g.l,g.t,g.r-g.l,g.b-g.t);c.fillStyle='#bed0e8';c.font='11px system-ui';c.textAlign='center';for(const v of xlabels){const x=g.l+(v+40)/80*(g.r-g.l);c.fillText(v,x,g.b+15)}c.fillText('x (mm)',(g.l+g.r)/2,h-3)}
+function drawField(){const{w,h}=box(field),g=geom(w,h),f=frames[frame];fc.clearRect(0,0,w,h);fc.fillStyle='#0b1c34';fc.fillRect(0,0,w,h);const cw=(g.r-g.l)/nx,ch=(g.b-g.t)/ny;
+for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,uv=f.uv[k],x=g.l+i*cw,y=g.b-(j+1)*ch;fc.fillStyle=color(Math.hypot(uv[0],uv[1])/(smax||1));fc.fillRect(x,y,cw+.35,ch+.35)}
+fc.strokeStyle='#ffbf59';fc.lineWidth=2;const sx=g.l+.4375*(g.r-g.l),sw=.01/.08*(g.r-g.l);fc.beginPath();fc.moveTo(sx,g.t);fc.lineTo(sx+sw,g.t);fc.stroke();
+if(document.getElementById('arrows').checked){fc.strokeStyle='#e9f4ff';fc.fillStyle='#e9f4ff';fc.lineWidth=.8;for(let j=2;j<ny;j+=4)for(let i=2;i<nx;i+=5){const uv=f.uv[j*nx+i],s=Math.hypot(uv[0],uv[1])/(smax||1),cx=g.l+(i+.5)*cw,cy=g.b-(j+.5)*ch,L=Math.max(3,Math.min(cw*2.5,ch*2.5)*s*2),a=Math.atan2(-uv[1],uv[0]),ex=cx+Math.cos(a)*L,ey=cy+Math.sin(a)*L;fc.beginPath();fc.moveTo(cx-Math.cos(a)*L*.4,cy-Math.sin(a)*L*.4);fc.lineTo(ex,ey);fc.stroke();fc.beginPath();fc.arc(ex,ey,1.3,0,7);fc.fill()}}
+axes(fc,g,w,h,[-40,0,40]);fc.fillStyle='#bed0e8';fc.textAlign='right';fc.fillText('0',g.l-10,g.b+3);fc.fillText('20 mm',g.l-3,g.t+4);fc.textAlign='left';fc.fillStyle='#ffc15a';fc.textAlign='center';fc.fillText('10 mm slot',sx+sw/2,g.t-7);
+if(probe){const px=g.l+(probe.i+.5)*cw,py=g.b-(probe.j+.5)*ch;fc.strokeStyle='#fff';fc.lineWidth=1.5;fc.beginPath();fc.arc(px,py,5,0,7);fc.stroke();fc.beginPath();fc.moveTo(px-8,py);fc.lineTo(px+8,py);fc.moveTo(px,py-8);fc.lineTo(px,py+8);fc.stroke()}}
+function drawChart(){const{w,h}=box(chart),g=geom(w,h),f=frames[frame];cc.clearRect(0,0,w,h);cc.fillStyle='#0b1c34';cc.fillRect(0,0,w,h);const yp=p=>g.b-(p+pabs)/(2*pabs)*(g.b-g.t);
+cc.strokeStyle='#617b9b';cc.beginPath();cc.moveTo(g.l,yp(0));cc.lineTo(g.r,yp(0));cc.stroke();cc.strokeStyle='#35cfff';cc.lineWidth=2;cc.beginPath();for(let i=0;i<nx;i++){const x=g.l+(i+.5)/nx*(g.r-g.l),y=yp(f.floor_Pa[i]);i?cc.lineTo(x,y):cc.moveTo(x,y)}cc.stroke();
+axes(cc,g,w,h,[-40,0,40]);cc.fillStyle='#bed0e8';cc.font='11px system-ui';cc.textAlign='right';cc.fillText(pabs.toPrecision(3),g.l-5,g.t+4);cc.fillText('0',g.l-5,yp(0)+4);cc.fillText((-pabs).toPrecision(3),g.l-5,g.b);cc.textAlign='left';cc.fillStyle='#fff';cc.fillText('Floor gauge pressure (Pa)',g.l+5,g.t-5)}
+function drawProbe(){const el=document.getElementById('probe');if(!probe){el.textContent='Click or tap the field to probe a cell.';return}const f=frames[frame],k=probe.j*nx+probe.i,uv=f.uv[k],x=(probe.i+.5)*dx*1000-40,y=(probe.j+.5)*dx*1000;el.textContent=`Cell ${probe.i+1}, ${probe.j+1}  ·  x ${x.toFixed(2)} mm  ·  y ${y.toFixed(2)} mm  ·  Ux ${uv[0].toFixed(4)} m/s  ·  Uy ${uv[1].toFixed(4)} m/s  ·  speed ${Math.hypot(...uv).toFixed(4)} m/s  ·  floor pressure at x ${f.floor_Pa[probe.i].toFixed(3)} Pa`}
+function draw(){const f=frames[frame];document.getElementById('seek').value=frame;document.getElementById('timeLabel').textContent=f.t_s.toFixed(3)+' s';document.getElementById('force').textContent=(f.force_N*1e6).toFixed(2)+' µN';document.getElementById('scale').textContent='0 to '+smax.toFixed(3)+' m/s';drawField();drawChart();drawProbe()}
+function stop(){playing=false;clearInterval(timer);document.getElementById('play').textContent='Play'}
+document.getElementById('play').onclick=()=>{if(playing){stop();return}if(frame===frames.length-1)frame=0;playing=true;document.getElementById('play').textContent='Pause';timer=setInterval(()=>{if(frame>=frames.length-1){stop();return}frame++;draw()},180);draw()};
+document.getElementById('seek').max=frames.length-1;document.getElementById('seek').oninput=e=>{stop();frame=+e.target.value;draw()};document.getElementById('arrows').onchange=draw;
+document.getElementById('source').textContent=data.source;document.getElementById('source').title='OpenFOAM data source';
+document.getElementById('windowForce').textContent=(data.metrics.cases.reference.mean_N*1e6).toFixed(3)+' µN';
+document.getElementById('screen').textContent=data.metrics.decision+' · 5% limit';
+for(const [id,key] of [['gridTest','fine'],['timeTest','half']]) {
+  const change = data.metrics.changes[key];
+  document.getElementById(id).textContent=(100*change.mean_N).toFixed(3)+'% force · '+(100*change.peak_Pa).toFixed(3)+'% peak';
+}
+function pick(e){const r=field.getBoundingClientRect(),g=geom(r.width,r.height),x=Math.max(0,Math.min(nx-1,Math.floor((e.clientX-r.left-g.l)/(g.r-g.l)*nx))),y=Math.max(0,Math.min(ny-1,Math.floor((g.b-(e.clientY-r.top))/(g.b-g.t)*ny)));probe={i:x,j:y};drawProbe();drawField()}
+field.addEventListener('pointerdown',pick);field.addEventListener('pointermove',e=>{if(e.buttons)pick(e)});addEventListener('resize',draw);draw();
+</script>
+</body></html>

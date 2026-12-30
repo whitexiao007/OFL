@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build a concept car"
+  short_description: "Generate car geometry and check the sealed hull"
+  default_prompt: "Use $build-concept-car to build the illustrative geometry, check the closed hull and explain the dimensional assumptions."

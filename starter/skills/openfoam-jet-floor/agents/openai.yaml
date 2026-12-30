@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenFOAM jet and floor"
+  short_description: "Test jet impingement with mesh and time controls"
+  default_prompt: "Use $openfoam-jet-floor to compare the saved slot-jet results and explain the pressure force on the floor."

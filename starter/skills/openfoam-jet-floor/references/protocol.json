@@ -1,0 +1,58 @@
+{
+  "protocol": "floor-slot-1",
+  "question": "How sensitive is the late pressure footprint of a model slot jet to a finer grid and a shorter time step?",
+  "prediction": "A jet produces a positive late force on the floor relative to rest. Test the mesh and time differences separately before reusing any number.",
+  "solver": "OpenFOAM.com icoFoam v1912",
+  "cases": [
+    [
+      "rest",
+      80,
+      0.001,
+      0
+    ],
+    [
+      "reference",
+      80,
+      0.001,
+      0.15
+    ],
+    [
+      "fine",
+      128,
+      0.001,
+      0.15
+    ],
+    [
+      "half",
+      80,
+      0.0005,
+      0.15
+    ]
+  ],
+  "dimensions_m": {
+    "length": 0.08,
+    "gap": 0.02,
+    "span": 0.01,
+    "slot": 0.01
+  },
+  "rho_kg_m3": 1.225,
+  "nu_m2_s": 0.000015,
+  "write_s": 0.03,
+  "end_s": 0.36,
+  "late_s": [
+    0.24,
+    0.36
+  ],
+  "max_courant": 0.8,
+  "max_flux_error_fraction": 0.001,
+  "zero_force_abs_N": 1e-11,
+  "zero_speed_abs_m_s": 1e-10,
+  "comparison": "Both late mean downward floor pressure force and largest sampled floor pressure in the late interval relative to the coarser reference. Sample the floor from the adjacent p cells under a zero normal gradient. Trapezoidal integration includes both ends.",
+  "max_relative_change": 0.05,
+  "resources": {
+    "cores": 1,
+    "timeout_s": 120,
+    "stop_disk_MiB": 128
+  },
+  "limits": "Numerical classroom exercise. A two-grid sensitivity screen cannot establish asymptotic convergence. No free-flight, turbulence, hardware or laboratory validation."
+}
