@@ -1,8 +1,14 @@
 # Follow the force, then the picture
 
-A car can finish a roll because the author gave it a path, because a controller followed a target, or because the air actually supplied the required impulse. The three modes and the starter let you tell those cases apart.
+A perfect roll on screen tells you very little about the forces. Start by asking what set the path, how the controller chose its commands and which loads moved the car.
 
 ## Crossing and Pilot
+
+| Lift off | Settle on four wheels | Enter the cabin |
+|---|---|---|
+| ![Four underbody jets raise the car](lift.jpg) | ![Both doors open after a gentle landing](arrival.jpg) | ![The camera enters the illustrative interior](cabin.jpg) |
+
+These are captures of the browser app at phone width. In the middle image, the inspection camera holds the car still while the readout preserves its 13.9 m/s rollout speed.
 
 The browser integrates translation and rotation for a hypothetical 1,800 kg body. Each step combines gravity, wheel contact, and an air load estimated from the state and ten delivered outlet speeds. The [plant](../app/src/web/v3/plant.mjs) uses a momentum estimate and a small fitted [load correction](../app/src/web/v3/loads.json). The [guide](../app/src/web/v3/director.mjs) in Crossing adjusts the outlet commands to follow a plan. Pilot gives you direct control.
 
@@ -29,7 +35,7 @@ Choosing **Pilot from here** copies the nearest saved state into the browser mod
 
 ## Why the starter roll looks different
 
-The [starter](../starter/README.md) contains two **earlier** experiments with different conditions from the flight above. First, the solver followed a prescribed path. Integrating signed upward air force gave 27,983.143 N·s against 55,092.960 N·s required. Then a separate calculation let height and roll respond to air loads while forward travel remained constrained. It recorded 14.259° at 0.8644 s, still rotating. That is the last available sample, not a landing angle.
+The [starter](../starter/README.md) contains two **earlier** experiments with different conditions from the flight above. First, the solver followed a prescribed path. Integrating signed upward air force gave 27,983.143 N·s against 55,092.960 N·s required. Then a separate calculation let height and roll respond to air loads while forward travel remained constrained. It recorded 14.259° at 0.8644 s. The record ends there while the car is still turning. It gives no landing angle.
 
 Read the [impulse derivation and torque checks](../starter/docs/engineering-guide.md) before comparing them. The separate slot-jet exercise demonstrates solver controls and sensitivity. It gives no direct estimate of lift for this car.
 

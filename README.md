@@ -2,7 +2,7 @@
 
 **Can a jet-assisted car roll over a truck and land on its wheels?** Try the guided crossing, change the thrust in midair, then inspect the air loads in a separate OpenFOAM replay.
 
-**[Fly in your browser](https://ofl-388349168885.us-central1.run.app/)** · [Download the three-skill starter](https://github.com/whitexiao007/OFL/raw/refs/heads/main/downloads/flight-lab-skills.zip) · [Save the full offline app](https://github.com/whitexiao007/OFL/raw/refs/heads/main/downloads/open-flight-lab.html)
+**[Fly in your browser](https://ofl-388349168885.us-central1.run.app/)** · [Download the three-skill starter](https://github.com/whitexiao007/OFL/raw/refs/heads/main/downloads/flight-lab-skills.zip) · [Download the offline lab](https://github.com/whitexiao007/OFL/raw/refs/heads/main/downloads/open-flight-lab.zip)
 
 [![Four jets lift a concept car off the runway in the live simulation.](app/social.jpg)](https://ofl-388349168885.us-central1.run.app/)
 
@@ -32,7 +32,7 @@ Allow **2–5 minutes** with saved data or **5–10 minutes** for a guided run w
 
 ## Run the full lab locally
 
-Save [open-flight-lab.html](https://github.com/whitexiao007/OFL/raw/refs/heads/main/downloads/open-flight-lab.html) to your device and open it in a current browser with WebGL 2. If a browser shows source text, use **Save link as** or download the [repository ZIP](https://github.com/whitexiao007/OFL/archive/refs/heads/main.zip). The single HTML file includes the full viewer, car and recorded fields.
+[Download the full offline ZIP](https://github.com/whitexiao007/OFL/raw/refs/heads/main/downloads/open-flight-lab.zip) (13.9 MB), extract it and open `open-flight-lab.html` in a current browser with WebGL 2. The file includes the car, flight controls, cabin tour and recorded fields. If your phone opens a file preview instead, use [the hosted lab](https://ofl-388349168885.us-central1.run.app/).
 
 To build from source, start at the repository root with Python 3.10 or later.
 

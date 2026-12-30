@@ -31,6 +31,15 @@ To check a downloaded copy from the repository root on Linux, run `(cd downloads
 3. Open **OpenFOAM**. Scrub to inversion, choose a different slice and inspect a floor map at touchdown. Choose Flight and then **Pilot from here**. The live controls should respond from the saved pose.
 4. Repeat in the single HTML file without connectivity. The app should load without a server. Some phone file previewers do not execute JavaScript. The hosted link works in a full browser.
 
+## Package the full offline lab
+
+The [portable ZIP](../downloads/open-flight-lab.zip) contains one file, [open-flight-lab.html](../downloads/open-flight-lab.html). Source hosting sites can show HTML as text, so use the ZIP for a direct download. The packager checks that all six embedded packs and the notices are present. It refuses to overwrite a file.
+
+```sh
+python3 -B tools/package_offline.py --self-test
+python3 -B tools/package_offline.py build/open-flight-lab.html build/open-flight-lab.zip
+```
+
 ## Rebuild the starter archive
 
 ```sh
